@@ -7,7 +7,8 @@
     "node": ">=20"
   },
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "dry-run": "node scripts/dry-run.js"
   },
   "dependencies": {
     "discord.js": "^14.16.0"

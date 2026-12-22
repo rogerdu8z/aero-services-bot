@@ -9,8 +9,9 @@ const path = require("path");
 const {
   Client, GatewayIntentBits, ChannelType, PermissionFlagsBits: P,
   EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, Events,
-  SlashCommandBuilder,
 } = require("discord.js");
+const { buildSlashCommands } = require("./slash-commands");
+const { handleModerationCommand, handlePublicCommand } = require("./moderation");
 
 // charge les variables d'env depuis .env ou env.txt (sans dépendance externe)
 for (const file of [".env", "env.txt"]) {
@@ -363,29 +364,17 @@ client.once(Events.ClientReady, async () => {
       "**/fermer** ou bouton **🔒** : génère le transcript dans <#" + logs.id + "> puis supprime le salon.",
       "**/annonce titre message** : publie une annonce dans <#" + annonces.id + ">.",
       "**/stock etat** : change le statut dans <#" + stockCh.id + "> (🟢 disponible / 🔴 rupture / 🟡 maintenance).",
-      "**/stats** : tickets ouverts / fermés.",
+      "**/stats** : tickets ouverts / fermés et stock.",
+      "**/avertir @membre raison** / **/avertissements** / **/effacer-avertissements** : historique des avertissements.",
+      "**/timeout @membre minutes** / **/untimeout** / **/kick** / **/ban** : actions de modération.",
+      "**/purge nombre** / **/lock** / **/unlock** / **/slowmode secondes** : outils de salon.",
+      "**/automod activer|desactiver** : anti-spam, invitations Discord et mentions excessives.",
       "",
       "Rappels : jamais de vente hors ticket · jamais de remboursement après livraison · attribue le rôle 🛒 Client après un achat.",
     ].join("\n"))] });
 
-    // Commandes slash (enregistrées sur le serveur, dispo immédiatement)
-    const staffCmd = b => b.setDefaultMemberPermissions(P.ManageChannels);
-    const commands = [
-      staffCmd(new SlashCommandBuilder().setName("annonce").setDescription("Publier une annonce dans #annonces (staff)")
-        .addStringOption(o => o.setName("titre").setDescription("Titre de l'annonce").setRequired(true))
-        .addStringOption(o => o.setName("message").setDescription("Contenu de l'annonce").setRequired(true))),
-      staffCmd(new SlashCommandBuilder().setName("ajouter").setDescription("Ajouter un membre au ticket courant (staff)")
-        .addUserOption(o => o.setName("membre").setDescription("Membre à ajouter").setRequired(true))),
-      staffCmd(new SlashCommandBuilder().setName("fermer").setDescription("Fermer le ticket courant (staff)")),
-      staffCmd(new SlashCommandBuilder().setName("stock").setDescription("Changer le statut du stock (staff)")
-        .addStringOption(o => o.setName("etat").setDescription("Nouvel état du stock").setRequired(true)
-          .addChoices(
-            { name: "🟢 Disponible", value: "disponible" },
-            { name: "🔴 Rupture", value: "rupture" },
-            { name: "🟡 Maintenance", value: "maintenance" },
-          ))),
-      staffCmd(new SlashCommandBuilder().setName("stats").setDescription("Statistiques de la boutique (staff)")),
-    ].map(c => c.toJSON());
+    // Commandes slash centralisées et validables sans connexion Discord.
+    const commands = buildSlashCommands();
     await client.application.commands.set(commands, g.id).catch(e => console.warn("slash:", e.message));
 
     console.log(`✅ Serveur prêt : ${g.name} (${g.id})`);
@@ -476,8 +465,13 @@ async function onButton(i) {
 }
 
 async function onCommand(i) {
+  if (await handlePublicCommand(i)) return;
   if (!i.inGuild()) return;
   if (!isStaff(i.member)) return i.reply({ content: "Commande réservée au staff.", ephemeral: true });
+  if (await handleModerationCommand(i, {
+    ids,
+    log: ({ title, description, color }) => logTo(i.guild, { embeds: [embed(color, title, description)] }),
+  })) return;
 
   if (i.commandName === "annonce") {
     const ch = await i.guild.channels.fetch(ids.annonces).catch(() => null);

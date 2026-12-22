@@ -42,17 +42,13 @@ Chaque salon a un **topic** (description affichée en haut) ; slowmode et limite
 ## Fonctionnalités
 
 - Vérification par bouton → rôle 👤 Membre + message de bienvenue dans `#général` + log.
-- Tickets : 3 types, un seul ticket ouvert par membre, prise en charge par le staff, ajout de membres (`/ajouter`).
-- Fermeture d'un ticket : transcript `.txt` posté dans `#logs` puis suppression du salon (5 s).
-- Logs : vérifications, tickets ouverts, tickets fermés.
-- Commandes slash (staff, `ManageChannels`) :
-  - `/annonce titre message` — publie une annonce dans `#annonces`
-  - `/ajouter @membre` — ajoute un membre au ticket courant
-  - `/fermer` — ferme le ticket courant
-  - `/stock etat` — statut du stock dans `#stock` : 🟢 disponible · 🔴 rupture · 🟡 maintenance
-  - `/stats` — tickets ouverts / fermés / stock (compteurs persistants dans `config.json`)
-- Relancer le script met à jour les messages/panneaux existants sans créer de doublons.
-
+- Tickets : Commander / Support / Revendeur, un ticket ouvert par membre, prise en charge, ajout de membres (`/ajouter`) et fermeture avec transcript texte dans `#logs`.
+- Boutique : messages des panneaux, état du stock (`/stock`) et statistiques (`/stats`).
+- Modération : avertissements persistants (`/avertir`, `/avertissements`, `/effacer-avertissements`), timeout (`/timeout`, `/untimeout`), kick (`/kick`), ban (`/ban`) et purge (`/purge`). Les avertissements sont stockés dans `moderation.json` (fichier local ignoré par Git).
+- Outils staff : `/lock` refuse l’envoi au rôle `@everyone` (les permissions de rôles existantes peuvent garder certains accès), `/unlock` restaure l’état précédent, `/slowmode` règle le délai et `/automod activer|desactiver` gère les protections. AutoMod utilise les règles natives de Discord pour l'anti-spam, les invitations Discord et les mentions excessives ; les alertes sont envoyées dans `#logs`.
+- Informations : `/aide`, `/serveur`, `/userinfo` et `/avatar`.
+- Commandes staff : `/annonce`, `/ajouter`, `/fermer`, `/stock`, `/stats`, ainsi que les commandes de modération. Les permissions Discord et une vérification runtime limitent l'usage au staff.
+- Pour valider les schémas de commandes sans se connecter ni modifier un serveur : `npm run dry-run`.
 ## Note
 
 Si l'attribution du rôle échoue à la vérification, place le rôle du bot au-dessus des rôles créés (Paramètres du serveur → Rôles).

@@ -1,77 +1,61 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 512 512">
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">Aero Services — logo</title>
+  <desc id="desc">A lettermark with swept wings on a dark blue background.</desc>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#070b16"/>
-      <stop offset="0.55" stop-color="#0c1430"/>
-      <stop offset="1" stop-color="#160b2e"/>
+      <stop offset="0" stop-color="#07111f"/>
+      <stop offset="0.56" stop-color="#0b1c35"/>
+      <stop offset="1" stop-color="#171432"/>
     </linearGradient>
-    <radialGradient id="glowC" cx="0.25" cy="0.2" r="0.6">
-      <stop offset="0" stop-color="#22d3ee" stop-opacity="0.4"/>
+    <radialGradient id="glowC" cx="0.20" cy="0.22" r="0.76">
+      <stop offset="0" stop-color="#22d3ee" stop-opacity="0.26"/>
       <stop offset="1" stop-color="#22d3ee" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="glowV" cx="0.78" cy="0.82" r="0.62">
-      <stop offset="0" stop-color="#8b5cf6" stop-opacity="0.45"/>
+    <radialGradient id="glowV" cx="0.83" cy="0.84" r="0.7">
+      <stop offset="0" stop-color="#8b5cf6" stop-opacity="0.24"/>
       <stop offset="1" stop-color="#8b5cf6" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#67e8f9"/>
-      <stop offset="0.5" stop-color="#3b82f6"/>
-      <stop offset="1" stop-color="#a855f7"/>
-    </linearGradient>
-    <linearGradient id="shieldIn" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#121d40"/>
-      <stop offset="1" stop-color="#0a1024"/>
-    </linearGradient>
-    <linearGradient id="bolt" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#fef08a"/>
-      <stop offset="0.5" stop-color="#fbbf24"/>
-      <stop offset="1" stop-color="#f59e0b"/>
-    </linearGradient>
     <linearGradient id="wing" x1="1" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#67e8f9"/>
-      <stop offset="1" stop-color="#7c3aed"/>
+      <stop offset="0" stop-color="#8be9f7"/>
+      <stop offset="0.55" stop-color="#38bdf8"/>
+      <stop offset="1" stop-color="#8b5cf6"/>
     </linearGradient>
-    <filter id="blur8" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="8"/></filter>
-    <filter id="blur4" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="4"/></filter>
+    <linearGradient id="mark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f3fdff"/>
+      <stop offset="0.35" stop-color="#67e8f9"/>
+      <stop offset="1" stop-color="#818cf8"/>
+    </linearGradient>
+    <filter id="softGlow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="9"/>
+    </filter>
   </defs>
 
   <rect width="512" height="512" rx="104" fill="url(#bg)"/>
   <rect width="512" height="512" rx="104" fill="url(#glowC)"/>
   <rect width="512" height="512" rx="104" fill="url(#glowV)"/>
-  <rect x="12" y="12" width="488" height="488" rx="94" fill="none" stroke="#3b82f6" stroke-opacity="0.28" stroke-width="2"/>
+  <rect x="14" y="14" width="484" height="484" rx="92" fill="none" stroke="#82dff5" stroke-opacity="0.22" stroke-width="2"/>
 
-  <!-- ailes gauche -->
-  <g fill="url(#wing)" opacity="0.92">
-    <path d="M150 190 C 110 158, 70 146, 36 148 C 64 172, 96 198, 140 224 Z"/>
-    <path d="M136 238 C 96 224, 54 220, 22 230 C 54 250, 92 268, 134 284 Z"/>
-    <path d="M134 294 C 100 292, 66 300, 40 318 C 72 328, 104 340, 142 346 Z"/>
+  <circle cx="256" cy="258" r="205" fill="none" stroke="#60d7f4" stroke-opacity="0.08" stroke-width="1.5"/>
+  <circle cx="256" cy="258" r="181" fill="none" stroke="#a78bfa" stroke-opacity="0.08" stroke-width="1.5" stroke-dasharray="2 13"/>
+
+  <!-- Swept wings -->
+  <g fill="url(#wing)" opacity="0.82">
+    <path d="M238 233 C180 194 129 166 62 159 C112 205 166 246 236 274 Z"/>
+    <path d="M232 270 C165 245 109 235 42 241 C103 273 164 300 232 310 Z" opacity="0.78"/>
+    <path d="M232 307 C175 303 124 311 73 335 C128 342 182 347 238 344 Z" opacity="0.62"/>
   </g>
-  <g fill="url(#wing)" opacity="0.92" transform="translate(512,0) scale(-1,1)">
-    <path d="M150 190 C 110 158, 70 146, 36 148 C 64 172, 96 198, 140 224 Z"/>
-    <path d="M136 238 C 96 224, 54 220, 22 230 C 54 250, 92 268, 134 284 Z"/>
-    <path d="M134 294 C 100 292, 66 300, 40 318 C 72 328, 104 340, 142 346 Z"/>
+  <g fill="url(#wing)" opacity="0.82" transform="translate(512 0) scale(-1 1)">
+    <path d="M238 233 C180 194 129 166 62 159 C112 205 166 246 236 274 Z"/>
+    <path d="M232 270 C165 245 109 235 42 241 C103 273 164 300 232 310 Z" opacity="0.78"/>
+    <path d="M232 307 C175 303 124 311 73 335 C128 342 182 347 238 344 Z" opacity="0.62"/>
   </g>
 
-  <!-- lueur bouclier -->
-  <path d="M256 108 C 296 138, 342 152, 388 156 L 388 268 C 388 358, 332 418, 256 454 C 180 418, 124 358, 124 268 L 124 156 C 170 152, 216 138, 256 108 Z"
-        fill="none" stroke="url(#edge)" stroke-width="12" filter="url(#blur8)" opacity="0.85"/>
+  <!-- A lettermark -->
+  <path d="M256 112 L399 399 H338 L307 334 H205 L174 399 H113 Z" fill="url(#mark)" opacity="0.34" filter="url(#softGlow)"/>
+  <path d="M256 112 L399 399 H338 L307 334 H205 L174 399 H113 Z" fill="url(#mark)"/>
+  <path d="M256 218 L222 292 H290 Z" fill="#0b1930"/>
+  <path d="M191 305 H321 L306 336 H206 Z" fill="url(#mark)"/>
 
-  <!-- bouclier -->
-  <path d="M256 108 C 296 138, 342 152, 388 156 L 388 268 C 388 358, 332 418, 256 454 C 180 418, 124 358, 124 268 L 124 156 C 170 152, 216 138, 256 108 Z"
-        fill="url(#edge)"/>
-  <path d="M256 136 C 288 158, 326 170, 362 174 L 362 266 C 362 340, 314 392, 256 422 C 198 392, 150 340, 150 266 L 150 174 C 186 170, 224 158, 256 136 Z"
-        fill="url(#shieldIn)"/>
-
-  <!-- éclair -->
-  <path d="M272 172 L 198 298 L 246 298 L 220 396 L 316 256 L 264 256 Z" fill="#fbbf24" filter="url(#blur8)" opacity="0.85"/>
-  <path d="M272 172 L 198 298 L 246 298 L 220 396 L 316 256 L 264 256 Z" fill="url(#bolt)"/>
-
-  <!-- étoiles / reflets -->
-  <g fill="#e0f2fe">
-    <path d="M96 112 L 102 126 L 116 132 L 102 138 L 96 152 L 90 138 L 76 132 L 90 126 Z" opacity="0.9"/>
-    <path d="M418 118 L 422 128 L 432 132 L 422 136 L 418 146 L 414 136 L 404 132 L 414 128 Z" opacity="0.75"/>
-    <path d="M400 384 L 404 393 L 413 397 L 404 401 L 400 410 L 396 401 L 387 397 L 396 393 Z" opacity="0.7"/>
-  </g>
-  <circle cx="96" cy="132" r="3" fill="#67e8f9" opacity="0.7" filter="url(#blur4)"/>
-  <circle cx="420" cy="408" r="4" fill="#a855f7" opacity="0.7" filter="url(#blur4)"/>
+  <path d="M256 80 L263 96 L280 103 L263 110 L256 127 L249 110 L232 103 L249 96 Z" fill="#f7fbff" opacity="0.9"/>
+  <circle cx="256" cy="103" r="21" fill="none" stroke="#67e8f9" stroke-opacity="0.45" stroke-width="1.5"/>
 </svg>
