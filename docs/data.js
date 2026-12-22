@@ -2,7 +2,7 @@ window.AERO_SITE = {
   "config": {
     "name": "Aero Services",
     "tagline": "Cheats & services gaming premium",
-    "siteUrl": "https://rogerdu8z.github.io/aero-services-bot/",
+    "siteUrl": "https://aero-services.pages.dev/",
     "discordInvite": "https://discord.gg/Q948sgzNAg",
     "stock": "disponible",
     "paypal": {
