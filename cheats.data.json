@@ -1,7 +1,7 @@
 {
   "minecraft": {
-    "version": "1.0.0",
-    "tagline": "Le client **Aero Client** pour Minecraft, compatible **Lunar Client 1.8.9** sous Windows.\nLe launcher détecte le jeu, injecte le module et ouvre le menu des modules.",
+    "version": "1.1.0",
+    "tagline": "Le client **Aero Client** pour Minecraft, compatible **Lunar Client 1.8.9** sous Windows.\nLe launcher détecte le jeu, injecte le module et ouvre le menu des modules.\nMises à jour automatiques intégrées : le client vérifie et installe la dernière version au lancement.",
     "features": [
       {
         "name": "⚙️ Autoclicker",
@@ -14,9 +14,24 @@
       {
         "name": "🎛️ Confort",
         "value": "• Launcher dédié : détection de Lunar Client 1.8.9 et diagnostic de connexion\n• Raccourcis clavier / souris configurables pour chaque module\n• Thèmes et palettes de couleurs\n• Déchargement propre du module à la fermeture"
+      },
+      {
+        "name": "🔄 Mises à jour automatiques",
+        "value": "• Vérification automatique de la dernière version à chaque lancement\n• Téléchargement en arrière-plan et redémarrage à chaud, sans réinstallation\n• L'exécutable est remplacé tout seul (empreinte SHA-256 vérifiée), le module d'injection embarqué est inclus\n• La configuration `%LOCALAPPDATA%\\Aero\\configuration.ini` et les réglages sont conservés\n• Statut de la mise à jour affiché dans le launcher : version disponible et progression"
       }
     ],
     "changelog": [
+      {
+        "version": "1.1.0",
+        "date": "2026-12-22",
+        "title": "Mises à jour automatiques",
+        "changes": [
+          "**Mises à jour automatiques** : AeroClient vérifie au lancement la dernière version publiée, la télécharge en arrière-plan et redémarre à chaud — aucune réinstallation.",
+          "L'exécutable complet (module d'injection embarqué compris) est remplacé automatiquement avec vérification SHA-256 ; la configuration `%LOCALAPPDATA%\\Aero\\configuration.ini` est conservée.",
+          "Le launcher affiche la progression de la mise à jour ; l'injection est brièvement suspendue pendant l'opération puis disponible normalement.",
+          "Version affichée dans l'interface : **AeroClient v1.1** ; code source hébergé sur GitHub privé."
+        ]
+      },
       {
         "version": "1.0.0",
         "date": "2026-12-22",
@@ -31,8 +46,8 @@
     ]
   },
   "sds": {
-    "version": "2.0.0",
-    "tagline": "Cheat **externe** pour **The Seven Deadly Sins: Origin** : aucune injection dans le jeu.\nLecture mémoire via le driver kernel maison **RbShield**, overlay D3D11 et menu ImGui en français.\nInterface **Aurora Glass** : launcher et menu en verre dépoli, dégradés bleu/cyan et notifications animées.",
+    "version": "2.1.0",
+    "tagline": "Cheat **externe** pour **The Seven Deadly Sins: Origin** : aucune injection dans le jeu.\nLecture mémoire via le driver kernel maison **RbShield**, overlay D3D11 et menu ImGui en français.\nInterface **Aurora Glass** : launcher et menu en verre dépoli, dégradés bleu/cyan et notifications animées.\nMises à jour automatiques intégrées : le client vérifie et installe la dernière version au lancement.",
     "features": [
       {
         "name": "👁️ ESP",
@@ -47,11 +62,26 @@
         "value": "• Launcher et menu en jeu entièrement redessinés : cartes en verre dépoli, dégradés bleu électrique / cyan, halos animés et icônes vectorielles\n• Notifications animées en haut à droite de l'overlay : ESP, Kill Aura et Mode maître (visibles même menu fermé)\n• Widgets modernes : interrupteurs animés, sliders à dégradé avec bulle de valeur, puces de catégories cochées, combos en verre\n• Barre de statut en direct : pilote, jeu attaché, FPS et temps de lecture\n• Bandeau d'état Kill Aura : cible, distance et erreurs de visée en temps réel"
       },
       {
+        "name": "🔄 Mises à jour automatiques",
+        "value": "• Vérification automatique de la dernière version à chaque lancement\n• Téléchargement en arrière-plan et redémarrage à chaud, sans réinstallation\n• L'exécutable est remplacé tout seul (empreinte SHA-256 vérifiée), la configuration et les réglages sont conservés\n• Statut de la mise à jour affiché dans le launcher : version disponible et progression\n• Publication des mises à jour via GitHub (dépôt privé + canal de release sécurisé)"
+      },
+      {
         "name": "🎛️ Confort & discrétion",
         "value": "• 100 % externe : aucune injection dans le jeu\n• Lecture mémoire via le driver kernel maison **RbShield** (compatible XIGNCODE3 — charger le driver avant le jeu)\n• Overlay D3D11 click-through, menu ImGui en français (`INSERT`), mode maître `F1`\n• Launcher automatique : vérification du driver, attente du jeu, compte à rebours 5 s\n• Configuration sauvegardée automatiquement (`aeroclient_config.json`)"
       }
     ],
     "changelog": [
+      {
+        "version": "2.1.0",
+        "date": "2026-12-22",
+        "title": "Mises à jour automatiques",
+        "changes": [
+          "**Mises à jour automatiques** : AeroClient vérifie au lancement la dernière version publiée, la télécharge en arrière-plan et redémarre à chaud — aucune réinstallation nécessaire.",
+          "L'exécutable est remplacé automatiquement (empreinte SHA-256 vérifiée) et la configuration `aeroclient_config.json` est conservée.",
+          "Le launcher affiche l'état de la mise à jour : recherche, version disponible, progression du téléchargement et redémarrage.",
+          "Version affichée dans l'interface : **AeroClient v2.1** ; code source désormais hébergé sur GitHub privé."
+        ]
+      },
       {
         "version": "2.0.0",
         "date": "2026-12-22",
