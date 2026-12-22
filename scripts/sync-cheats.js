@@ -123,7 +123,7 @@ function main() {
   const { data, bumped } = built;
   const newText = serialize(data);
   if (oldText === newText) {
-    console.log("  cheats.data.json déjà à jour.");
+    console.log("  cheats.data.json déjà à jour. (NOCHANGE)");
     if (!DRY) pushIfAhead();
     return;
   }

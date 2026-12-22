@@ -9,7 +9,7 @@ if (-not $node) { exit 1 }
 $out = & $node (Join-Path $PSScriptRoot "sync-cheats.js") 2>&1 | Out-String
 $code = $LASTEXITCODE
 $text = $out.Trim()
-if ($text -and ($code -ne 0 -or $text -notmatch 'd.j. . jour')) {
+if ($text -and ($code -ne 0 -or $text -notmatch 'NOCHANGE')) {
   $logDir = Join-Path $env:LOCALAPPDATA "AeroServices"
   New-Item -ItemType Directory -Force -Path $logDir | Out-Null
   $log = Join-Path $logDir "cheat-sync.log"
