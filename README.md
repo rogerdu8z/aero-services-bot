@@ -70,7 +70,7 @@ Le bot doit tourner quelque part en permanence. Trois options :
 
 ### Option B — GitHub Actions (gratuit, repo **public** obligatoire pour être illimité en minutes)
 
-Le workflow est déjà prêt : `.github/workflows/bot.yml` (cron toutes les 5 h + redémarrage automatique, quasi 24/7 avec ~30 s de coupure toutes les 5 h).
+Le workflow est déjà prêt : `.github/workflows/bot.yml` (cron toutes les heures + redémarrage automatique, quasi 24/7 avec ~30 s de coupure au redémarrage).
 
 1. Crée un compte GitHub et un dépôt **public** (ex. `aero-services-discord`).
 2. Pousse le contenu de ce dossier **sans `.env`** (déjà dans `.gitignore`) et sans le zip.
