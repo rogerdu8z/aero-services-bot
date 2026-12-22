@@ -46,12 +46,12 @@
     ]
   },
   "sds": {
-    "version": "2.1.0",
+    "version": "2.2.0",
     "tagline": "Cheat **externe** pour **The Seven Deadly Sins: Origin** : aucune injection dans le jeu.\nLecture mémoire via le driver kernel maison **RbShield**, overlay D3D11 et menu ImGui en français.\nInterface **Aurora Glass** : launcher et menu en verre dépoli, dégradés bleu/cyan et notifications animées.\nMises à jour automatiques intégrées : le client vérifie et installe la dernière version au lancement.",
     "features": [
       {
         "name": "👁️ ESP",
-        "value": "• Monstres, objets & ressources et autres joueurs\n• Sous-catégories d'objets : coffres, livres, papillons, éclats Stella, champignons, fleurs, autres\n• Boîtes, étiquettes, distance et snaplines (désactivées par défaut)\n• Portée jusqu'à 250 m, filtres par catégorie\n• Style réglable : largeur des boîtes, épaisseur des traits, taille du texte, fond des étiquettes\n• Découpé sur la fenêtre du jeu (aucun débordement sur un second écran)"
+        "value": "• Monstres, objets & ressources et autres joueurs\n• Sous-catégories d'objets : coffres, livres, papillons, éclats Stella, champignons, fleurs, autres\n• Boîtes, étiquettes, distance et snaplines (désactivées par défaut)\n• Squelettes (option « Squelettes ») : ossature 3D des monstres et joueurs (19 articulations Bip001 : bassin, colonne, cou, tête, bras, jambes), tracée avec contour\n• Portée jusqu'à 250 m, filtres par catégorie\n• Style réglable : largeur des boîtes, épaisseur des traits, taille du texte, fond des étiquettes\n• Découpé sur la fenêtre du jeu (aucun débordement sur un second écran)"
       },
       {
         "name": "⚔️ Kill Aura (PvE)",
@@ -67,10 +67,21 @@
       },
       {
         "name": "🎛️ Confort & discrétion",
-        "value": "• 100 % externe : aucune injection dans le jeu\n• Lecture mémoire via le driver kernel maison **RbShield** (compatible XIGNCODE3 — charger le driver avant le jeu)\n• Overlay D3D11 click-through, menu ImGui en français (`INSERT`), mode maître `F1`\n• Launcher automatique : vérification du driver, attente du jeu, compte à rebours 5 s\n• Configuration sauvegardée automatiquement (`aeroclient_config.json`)"
+        "value": "• 100 % externe : aucune injection dans le jeu\n• Lecture mémoire via le driver kernel maison **RbShield** (compatible XIGNCODE3 — charger le driver avant le jeu)\n• Overlay D3D11 click-through, menu ImGui en français (`INSERT`), mode maître `F1`\n• Launcher automatique : vérification du driver, attente du jeu, compte à rebours 5 s — aucun bouton d'ouverture manuelle, l'overlay ne s'ouvre qu'une fois le jeu attaché\n• En cas d'échec du pilote : « Réessayer le pilote » et « Quitter » ; sinon un unique bouton « Quitter »\n• Configuration sauvegardée automatiquement (`aeroclient_config.json`)"
       }
     ],
     "changelog": [
+      {
+        "version": "2.2.0",
+        "date": "2026-12-22",
+        "title": "ESP squelettes + launcher 100 % automatique",
+        "changes": [
+          "**ESP Squelettes** : nouvelle option « Squelettes » dans l'onglet ESP — ossature 3D des monstres et joueurs (19 articulations Bip001 : bassin, colonne, cou, tête, épaules, bras, mains, jambes, pieds) tracée avec contour, désactivée par défaut.",
+          "**Launcher simplifié** : le bouton « Ouvrir l'overlay » est supprimé — l'overlay ne s'ouvre qu'en jeu, automatiquement dès que le jeu est détecté et attaché (compte à rebours 5 s).",
+          "En cas d'échec du pilote, le launcher propose « Réessayer le pilote » et « Quitter » ; sinon un unique bouton « Quitter » pleine largeur.",
+          "Les squelettes utilisent les os temps réel du maillage (mapping par nom, parents/enfants) ; les NPC sans squelette Bip001 (rochers de minage) sont ignorés proprement. Version affichée : **AeroClient v2.2**."
+        ]
+      },
       {
         "version": "2.1.0",
         "date": "2026-12-22",
