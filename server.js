@@ -1,6 +1,6 @@
 // Aero Services — constructeur de serveur Discord + bot complet (vérification, tickets, transcripts, logs, stock, commandes +)
 // Setup : npm i
-// 1) Bot Discord : https://discord.com/developers/applications → Bot → Privileged Gateway Intents → « Message Content Intent » ON
+// 1) Bot Discord : https://discord.com/developers/applications → Bot → Privileged Gateway Intents → « Message Content Intent » ON (+ « Server Members Intent » pour résoudre les membres par pseudo)
 // 2) Invite-le sur ton serveur avec la permission Administrateur (scopes bot + applications.commands)
 // 3) Remplis .env (DISCORD_TOKEN, GUILD_ID) puis : node server.js   (sans GUILD_ID : premier serveur du bot)
 
@@ -47,9 +47,15 @@ const reloadCfg = () => { try { cfg = { ...cfg, ...JSON.parse(fs.readFileSync(CF
 reloadCfg();
 const saveCfg = () => { try { persist.save("config.json", JSON.stringify(cfg, null, 2)); } catch (e) { console.error("config:", e); } };
 
-// MessageContent est un intent privilégié : à activer dans le Discord Developer Portal (Bot → Message Content Intent).
+// MessageContent et GuildMembers sont des intents privilégiés : à activer dans le Discord Developer Portal (Bot → Privileged Gateway Intents).
+// GuildMembers permet de résoudre les membres par pseudo et de garder rôles/pseudos à jour pour la modération.
 const client = new Client({
-  intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent],
+  intents: [
+    GatewayIntentBits.Guilds,
+    GatewayIntentBits.GuildMessages,
+    GatewayIntentBits.MessageContent,
+    GatewayIntentBits.GuildMembers,
+  ],
 });
 installSnipe(client);
 let ids = {};               // ids rôles / salons (remplis au démarrage)
@@ -200,11 +206,20 @@ client.once(Events.ClientReady, async () => {
     const role = async (name, color, hoist, permissions = []) =>
       g.roles.cache.find(r => r.name === name) || await g.roles.create({ name, colors: { primaryColor: color }, hoist, permissions });
 
+    const STAFF_PERMS = [P.ManageChannels, P.ManageMessages, P.KickMembers, P.BanMembers, P.ModerateMembers, P.ManageRoles, P.ManageNicknames];
     const rOwner  = await role("👑 Owner", C.gold, true, [P.Administrator]);
-    const rStaff  = await role("🛠️ Staff", C.blue, true, [P.ManageChannels, P.ManageMessages, P.KickMembers, P.BanMembers, P.ModerateMembers]);
+    const rStaff  = await role("🛠️ Staff", C.blue, true, STAFF_PERMS);
     const rResell = await role("💼 Revendeur", C.purple, true);
     const rBuyer  = await role("🛒 Client", C.green, true);
     const rMembre = await role("👤 Membre", 0x95a5a6, false);
+    // Complète les permissions des rôles déjà existants (sans retirer celles ajoutées à la main).
+    const ensurePerms = async (r, perms) => {
+      const wanted = perms.reduce((acc, perm) => acc | perm, 0n);
+      if ((r.permissions.bitfield & wanted) === wanted) return;
+      await r.setPermissions(r.permissions.bitfield | wanted, "Permissions de modération Aero").catch(e => console.warn("permissions rôle " + r.name + ":", e.message));
+    };
+    await ensurePerms(rOwner, [P.Administrator]);
+    await ensurePerms(rStaff, STAFF_PERMS);
 
     ids = { owner: rOwner.id, staff: rStaff.id, membre: rMembre.id };
 

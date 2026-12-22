@@ -15,7 +15,16 @@ const MAX_ENTRIES = 500;
 const isObj = v => !!v && typeof v === "object" && !Array.isArray(v);
 
 function emptyStore() {
-  return { warnings: {}, locks: {}, history: {} };
+  return { warnings: {}, locks: {}, hides: {}, history: {} };
+}
+
+function normalizeStore(value) {
+  return {
+    warnings: isObj(value.warnings) ? value.warnings : {},
+    locks: isObj(value.locks) ? value.locks : {},
+    hides: isObj(value.hides) ? value.hides : {},
+    history: isObj(value.history) ? value.history : {},
+  };
 }
 
 function loadModerationStore() {
@@ -23,13 +32,7 @@ function loadModerationStore() {
     const value = JSON.parse(fs.readFileSync(DB_PATH, "utf8"));
     if (!isObj(value)) return emptyStore();
     // Migration de l'ancien format : les avertissements étaient stockés à la racine.
-    if (isObj(value.warnings)) {
-      return {
-        warnings: value.warnings,
-        locks: isObj(value.locks) ? value.locks : {},
-        history: isObj(value.history) ? value.history : {},
-      };
-    }
+    if (isObj(value.warnings)) return normalizeStore(value);
     return { ...emptyStore(), warnings: value };
   } catch (error) {
     if (error.code !== "ENOENT") console.error("moderation.json:", error.message);
@@ -92,27 +95,35 @@ function clearHistory(guildId, userId) {
   return count;
 }
 
-// --- Verrous de salon (+lock / +unlock) : mémorise l'état d'envoi précédent de @everyone.
-function getLock(guildId, channelId) {
-  const byGuild = moderationStore.locks[guildId];
+// --- Verrous de salon (+lock / +unlock) et masquage (+hide / +unhide) :
+// mémorise l'état précédent de l'overwrite @everyone pour le restaurer.
+function getChannelState(root, guildId, channelId) {
+  const byGuild = root[guildId];
   const saved = !!byGuild && Object.prototype.hasOwnProperty.call(byGuild, channelId);
   return { saved, value: saved ? byGuild[channelId] : undefined };
 }
 
-function setLock(guildId, channelId, value) {
-  let byGuild = moderationStore.locks[guildId];
-  if (!byGuild) byGuild = moderationStore.locks[guildId] = {};
+function setChannelState(root, guildId, channelId, value) {
+  let byGuild = root[guildId];
+  if (!byGuild) byGuild = root[guildId] = {};
   byGuild[channelId] = value;
   saveModerationStore();
 }
 
-function deleteLock(guildId, channelId) {
-  const byGuild = moderationStore.locks[guildId];
+function deleteChannelState(root, guildId, channelId) {
+  const byGuild = root[guildId];
   if (!byGuild) return;
   delete byGuild[channelId];
-  if (!Object.keys(byGuild).length) delete moderationStore.locks[guildId];
+  if (!Object.keys(byGuild).length) delete root[guildId];
   saveModerationStore();
 }
+
+const getLock = (guildId, channelId) => getChannelState(moderationStore.locks, guildId, channelId);
+const setLock = (guildId, channelId, value) => setChannelState(moderationStore.locks, guildId, channelId, value);
+const deleteLock = (guildId, channelId) => deleteChannelState(moderationStore.locks, guildId, channelId);
+const getHide = (guildId, channelId) => getChannelState(moderationStore.hides, guildId, channelId);
+const setHide = (guildId, channelId, value) => setChannelState(moderationStore.hides, guildId, channelId, value);
+const deleteHide = (guildId, channelId) => deleteChannelState(moderationStore.hides, guildId, channelId);
 
 // --- AutoMod Discord : anti-spam, invitations, mentions excessives.
 async function applyAutoMod(guild, botUserId, enabled, logChannelId, exemptRoleIds) {
@@ -201,5 +212,8 @@ module.exports = {
   getLock,
   setLock,
   deleteLock,
+  getHide,
+  setHide,
+  deleteHide,
   applyAutoMod,
 };

@@ -389,15 +389,21 @@ module.exports = [
     level: "staff",
     requirePerm: P.ManageChannels,
     usage: "[salon]",
-    description: "Masquer le salon pour @everyone.",
+    description: "Masquer le salon pour @everyone (mémorise l'état précédent pour `+unhide`).",
     examples: ["{p}hide", "{p}hide #général"],
     async run(ctx) {
       const channel = ctx.args[0] ? await ctx.resolveChannel(ctx.args[0]) : ctx.channel;
       if (!channel) return ctx.fail("Salon introuvable.");
       if (typeof channel.permissionOverwrites?.edit !== "function") return ctx.fail("Ce salon ne supporte pas les permissions.");
+      const state = mod.getHide(ctx.guild.id, channel.id);
+      if (!state.saved) {
+        const overwrite = channel.permissionOverwrites.cache?.get(ctx.guild.id);
+        const previous = overwrite?.deny?.has?.(P.ViewChannel) ? false : overwrite?.allow?.has?.(P.ViewChannel) ? true : null;
+        mod.setHide(ctx.guild.id, channel.id, previous);
+      }
       await channel.permissionOverwrites.edit(ctx.guild.id, { ViewChannel: false }, `Masqué par ${ctx.author.tag}`);
       await log(ctx, "🙈 Salon masqué", `<#${channel.id}> par <@${ctx.author.id}>.`, ui.COLORS.info);
-      return ctx.ok("Salon masqué", `<#${channel.id}> n'est plus visible par @everyone.`);
+      return ctx.ok("Salon masqué", `<#${channel.id}> n'est plus visible par @everyone.\nRestaure avec \`${ctx.prefix}unhide\`.`);
     },
   },
   {
@@ -406,15 +412,18 @@ module.exports = [
     level: "staff",
     requirePerm: P.ManageChannels,
     usage: "[salon]",
-    description: "Rendre le salon de nouveau visible pour @everyone.",
+    description: "Restaurer l'état de visibilité précédent de @everyone (posé par `+hide`).",
     examples: ["{p}unhide", "{p}unhide #général"],
     async run(ctx) {
       const channel = ctx.args[0] ? await ctx.resolveChannel(ctx.args[0]) : ctx.channel;
       if (!channel) return ctx.fail("Salon introuvable.");
       if (typeof channel.permissionOverwrites?.edit !== "function") return ctx.fail("Ce salon ne supporte pas les permissions.");
-      await channel.permissionOverwrites.edit(ctx.guild.id, { ViewChannel: null }, `Rendu visible par ${ctx.author.tag}`);
+      const state = mod.getHide(ctx.guild.id, channel.id);
+      if (!state.saved) return ctx.fail("Aucun masquage posé par Aero n'est enregistré ici. Les permissions sont inchangées.");
+      await channel.permissionOverwrites.edit(ctx.guild.id, { ViewChannel: state.value }, `Visibilité restaurée par ${ctx.author.tag}`);
+      mod.deleteHide(ctx.guild.id, channel.id);
       await log(ctx, "👁️ Salon visible", `<#${channel.id}> par <@${ctx.author.id}>.`, ui.COLORS.info);
-      return ctx.ok("Salon visible", `<#${channel.id}> est de nouveau visible par @everyone.`);
+      return ctx.ok("Salon visible", `Permissions de visibilité de @everyone restaurées dans <#${channel.id}>.`);
     },
   },
   {

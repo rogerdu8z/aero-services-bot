@@ -61,7 +61,7 @@ async function resolveMember(guild, token) {
   if (cached) return cached;
   try {
     const found = await guild.members.fetch({ query: q, limit: 10 });
-    return found.find(matches) || found.first() || null;
+    return found.find(matches) || (found.size === 1 ? found.first() : null);
   } catch {
     return null;
   }
@@ -75,12 +75,19 @@ async function resolveUser(client, guild, token) {
   return member ? member.user : null;
 }
 
+// Normalise un nom de rôle : minuscules, sans emoji ni ponctuation (« 🛠️ Staff » → « staff »).
+const roleSlug = value => String(value || "").toLowerCase().replace(/[^a-z0-9]+/g, "");
+
 async function resolveRole(guild, token) {
   if (!token) return null;
   const id = mentionId(token, "@&");
   if (id) return guild.roles.cache.get(id) || await guild.roles.fetch(id).catch(() => null);
-  const q = String(token).replace(/^@&?/, "").toLowerCase();
-  return guild.roles.cache.find(r => r.name.toLowerCase() === q || r.id === token) || null;
+  const raw = String(token).trim().replace(/^@&?/, "").toLowerCase();
+  const exact = guild.roles.cache.find(r => r.id === String(token).trim() || r.name.toLowerCase() === raw);
+  if (exact) return exact;
+  const q = roleSlug(raw);
+  if (!q) return null;
+  return guild.roles.cache.find(r => roleSlug(r.name) === q) || null;
 }
 
 async function resolveChannel(guild, token) {
