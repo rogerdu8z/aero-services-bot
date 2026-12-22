@@ -1,24 +1,10 @@
 // Aero Services — commandes boutique (annonces, stock, stats, say).
 const ui = require("../ui");
 const { truncate } = require("../util");
+const { CHEATS } = require("../cheats");
 
-// Clients annoncés par +maj. Ajoute une entrée ici pour un nouveau client.
-const CLIENTS = [
-  {
-    key: "minecraft",
-    short: "AeroMinecraft",
-    label: "Aero Client — Minecraft",
-    emoji: "🧱",
-    aliases: ["minecraft", "mc", "aerominecraft", "aeroclientminecraft", "aero mc"],
-  },
-  {
-    key: "sds",
-    short: "AeroSDS",
-    label: "AeroClient — The Seven Deadly Sins: Origin",
-    emoji: "⚔️",
-    aliases: ["sds", "sdsorigin", "aerosds", "aeroclient", "aeroclientsds", "origin", "seven", "thesevendeadlyssinsorigin"],
-  },
-];
+// Clients annoncés par +maj : liste centralisée dans cheats.js.
+const CLIENTS = CHEATS;
 
 const normClient = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
 const findClient = token => {

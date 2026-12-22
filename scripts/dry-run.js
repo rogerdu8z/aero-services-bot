@@ -112,4 +112,29 @@ const sample = ui.success("Titre", "Desc", [{ name: "A", value: "B", inline: tru
 assert.ok(sample.title.startsWith("✅") && sample.color === ui.COLORS.success);
 assert.ok(ui.error("Titre", "Desc").toJSON().title.startsWith("❌"));
 
-console.log(`Dry run OK : ${registry.commands.length} commandes +, ${registry.byName.size} noms/alias, aide et parseurs validés.`);
+// 5) Fiches cheats (salons dédiés) : données complètes + limites Discord.
+const { CHEATS, PRICE_UNITS, priceSummary, cheatEmbed } = require("../cheats");
+assert.ok(CHEATS.length >= 2, "au moins deux cheats");
+assert.equal(new Set(CHEATS.map(c => c.key)).size, CHEATS.length, "clés de cheats uniques");
+assert.equal(new Set(CHEATS.map(c => c.channel)).size, CHEATS.length, "salons de cheats uniques");
+for (const cheat of CHEATS) {
+  assert.match(cheat.channel, /^[a-z0-9-]{2,98}$/, "nom de salon valide : " + cheat.channel);
+  assert.ok(cheat.title && cheat.emoji && cheat.topic && cheat.tagline && cheat.label, "fiche complète : " + cheat.key);
+  assert.ok(cheat.features.length >= 2, "fonctionnalités : " + cheat.key);
+  for (const unit of PRICE_UNITS) assert.ok(cheat.prices[unit], `prix ${unit} : ${cheat.key}`);
+  assert.ok(priceSummary(cheat).includes(cheat.prices[PRICE_UNITS[0]]), "résumé des prix : " + cheat.key);
+  const json = cheatEmbed(cheat, { ticketPanelId: "123456789012345678", iconURL: botUser.displayAvatarURL() }).toJSON();
+  assert.ok(json.title.length <= 256 && json.description.length <= 4096, "titre/description : " + cheat.key);
+  assert.ok(json.fields.length <= 25, "fields : " + cheat.key);
+  let total = (json.title || "").length + (json.description || "").length + (json.footer?.text || "").length + (json.author?.name || "").length;
+  for (const f of json.fields) {
+    assert.ok(f.name.length <= 256 && f.value.length > 0 && f.value.length <= 1024, "field : " + cheat.key + " / " + f.name);
+    total += f.name.length + f.value.length;
+  }
+  assert.ok(total <= 6000, "total embed <= 6000 : " + cheat.key + " (" + total + ")");
+  assert.ok(json.fields.some(f => f.name === "💎 Tarifs" && PRICE_UNITS.every(u => f.value.includes(cheat.prices[u]))), "tarifs dans l'embed : " + cheat.key);
+  assert.ok(json.fields.some(f => f.name === "🛒 Commander" && f.value.includes("123456789012345678")), "commande dans l'embed : " + cheat.key);
+  assert.ok(!/undefined|\[object/.test(JSON.stringify(json)), "pas de valeur undefined : " + cheat.key);
+}
+
+console.log(`Dry run OK : ${registry.commands.length} commandes +, ${registry.byName.size} noms/alias, ${CHEATS.length} fiches cheats, aide et parseurs validés.`);

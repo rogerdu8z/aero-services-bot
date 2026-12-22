@@ -13,6 +13,7 @@ const {
 const { reloadModerationStore } = require("./moderation");
 const { handlePrefixMessage, handleHelpComponent, installSnipe, getSnipe } = require("./prefix");
 const persist = require("./persist");
+const { CHEATS, priceSummary, cheatEmbed } = require("./cheats");
 
 // charge les variables d'env depuis .env ou env.txt (sans dépendance externe)
 for (const file of [".env", "env.txt"]) {
@@ -236,7 +237,20 @@ client.once(Events.ClientReady, async () => {
     const shop = await cat("🛒・BOUTIQUE", memberCat);
     const catalogue = await ch({ name: "catalogue", parent: shop, ow: memberRO, topic: "🗂️ Jeux et produits disponibles" });
     const stockCh = await ch({ name: "stock", parent: shop, ow: memberRO, topic: "🟢 Statut du stock en temps réel" });
-    const aeroClient = await ch({ name: "aero-client", parent: shop, ow: memberRO, topic: "🧱 Aero Client — client Minecraft" });
+    // Un salon par cheat (fiche fonctionnalités + tarifs) — l'ancien salon "aero-client" est repris pour Minecraft.
+    const legacyClientCh = g.channels.cache.find(x => x.type === ChannelType.GuildText && x.name === "aero-client" && x.parentId === shop.id);
+    const mcCheat = CHEATS.find(c => c.key === "minecraft");
+    if (legacyClientCh && mcCheat) await legacyClientCh.setName(mcCheat.channel).catch(e => console.warn("rename aero-client:", e.message));
+    const cheatChannels = {};
+    for (const cheat of CHEATS) {
+      if (mcCheat && cheat.key === mcCheat.key && legacyClientCh && legacyClientCh.name === cheat.channel) {
+        cheatChannels[cheat.key] = legacyClientCh; // salon historique repris (renommé), on réédite son message
+      } else {
+        cheatChannels[cheat.key] = await ch({ name: cheat.channel, parent: shop, ow: memberRO, topic: cheat.topic });
+      }
+    }
+    const aeroClient = cheatChannels.minecraft;
+    const aeroSds = cheatChannels.sds;
     const paiement = await ch({ name: "paiements", parent: shop, ow: memberRO, topic: "💳 Moyens de paiement acceptés" });
     const ticketPanel = await ch({ name: "ouvrir-un-ticket", parent: shop, ow: memberRO, topic: "🎫 Ouvre un ticket pour commander ou contacter le staff" });
 
@@ -262,7 +276,12 @@ client.once(Events.ClientReady, async () => {
     await ch({ name: "dev", parent: staffCat, ow: staffOnly, topic: "💻 Développement et tests" });
     const logs = await ch({ name: "logs", parent: staffCat, ow: staffOnly, topic: "📋 Logs automatiques du bot" });
 
-    ids = { ...ids, annonces: annonces.id, updates: majCh.id, logs: logs.id, ticketsCat: ticketsCat.id, general: general.id, panel: ticketPanel.id, stock: stockCh.id };
+    ids = {
+      ...ids, annonces: annonces.id, updates: majCh.id, logs: logs.id, ticketsCat: ticketsCat.id,
+      general: general.id, panel: ticketPanel.id, stock: stockCh.id,
+      cheats: Object.fromEntries(CHEATS.map(c => [c.key, cheatChannels[c.key].id])),
+      aeroMc: aeroClient.id, aeroSds: aeroSds.id,
+    };
     await g.setSystemChannel(logs.id).catch(() => {});
 
     // messages des panneaux (édités au redémarrage, sans doublon)
@@ -313,17 +332,21 @@ client.once(Events.ClientReady, async () => {
     });
 
     await setBotMessage(tarifs, { embeds: [embed(C.gold, "💎 Tarifs",
-      "Nos offres **" + GAMES_TXT + "** existent en **Jour / Semaine / Mois / Lifetime**.\n\n" +
-      "Fonctionnalités détaillées et grille tarifaire à jour dans <#" + ticketPanel.id + ">.\n" +
+      "Grille tarifaire **" + BRAND + "** — formules **1 jour / 1 semaine / 1 mois / À vie**.\n\n" +
+      "Le détail des fonctionnalités de chaque cheat est dans son salon dédié.\n" +
       "Moyens de paiement : <#" + paiement.id + ">.",
       [
-        { name: "🎮 Jeux", value: GAMES_TXT, inline: true },
-        { name: "🛒 Formules", value: "Jour · Semaine · Mois · Lifetime", inline: true },
-        { name: "⚡ Livraison", value: "Via ticket, par le staff", inline: true },
+        ...CHEATS.map(c => ({
+          name: `${c.emoji} ${c.short}`,
+          value: priceSummary(c) + `\nFonctionnalités : <#${cheatChannels[c.key].id}>`,
+          inline: false,
+        })),
+        { name: "🛒 Commander", value: "Ouvre un ticket dans <#" + ticketPanel.id + "> → bouton **🛒 Commander**.", inline: false },
       ])] });
 
     await setBotMessage(faq, { embeds: [embed(C.blue, "❓ FAQ", "Les questions les plus fréquentes. Pour le reste, ouvre un ticket.", [
-      { name: "Quels jeux sont disponibles ?", value: "Actuellement : **" + GAMES_TXT + "**. D'autres jeux arrivent bientôt." },
+      { name: "Quels jeux sont disponibles ?", value: "Actuellement : **" + GAMES_TXT + "**. Fonctionnalités et tarifs : <#" + aeroSds.id + "> et <#" + aeroClient.id + ">. D'autres jeux arrivent bientôt." },
+      { name: "Combien coûte un cheat ?", value: "Formules **1 jour / 1 semaine / 1 mois / À vie** — grille complète dans <#" + tarifs.id + "> et dans le salon de chaque cheat." },
       { name: "Comment commander ?", value: "Ouvre un ticket dans <#" + ticketPanel.id + "> → bouton 🛒 Commander." },
       { name: "Quels moyens de paiement ?", value: "Voir <#" + paiement.id + ">." },
       { name: "Délai de livraison ?", value: "Le staff te répond dans le ticket et livre après paiement." },
@@ -332,20 +355,23 @@ client.once(Events.ClientReady, async () => {
       { name: "Un cheat est détecté ?", value: "Les cheats sont vendus en l'état — consulte le <#" + catalogue.id + "> et les <#" + avis.id + ">." },
     ])] });
 
+    const cheat = key => CHEATS.find(c => c.key === key);
     await setBotMessage(catalogue, { embeds: [embed(C.blue, "🗂️ Catalogue " + BRAND,
-      "Jeux actuellement couverts par **" + BRAND + "**. Ouvre un ticket pour le détail des fonctionnalités et les prix à jour.",
+      "Jeux actuellement couverts par **" + BRAND + "**. Chaque cheat a son salon dédié avec ses fonctionnalités et sa grille tarifaire.",
       [
-        { name: "🎮 " + GAMES[0], value: "Cheat disponible dès maintenant — fonctionnalités, formules et tarifs communiqués dans le ticket 🛒 Commander." },
-        { name: "🧱 " + GAMES[1], value: "Client Minecraft maison — versions supportées, fonctionnalités et tarifs dans le ticket 🛒 Commander. Détails dans <#" + aeroClient.id + ">." },
+        { name: "⚔️ " + GAMES[0], value: `Fonctionnalités et tarifs dans <#${aeroSds.id}>.\nÀ partir de **${cheat("sds").prices["1 jour"]} / jour** — aussi en semaine, mois et à vie.` },
+        { name: "🧱 " + GAMES[1], value: `Client Minecraft maison — fonctionnalités et tarifs dans <#${aeroClient.id}>.\nÀ partir de **${cheat("minecraft").prices["1 jour"]} / jour** — aussi en semaine, mois et à vie.` },
+        { name: "💎 Tarifs & formules", value: "Grille complète dans <#" + tarifs.id + "> · commande via <#" + ticketPanel.id + ">." },
         { name: "🚀 Prochainement", value: "D'autres jeux sont en préparation — surveille <#" + annonces.id + ">." },
       ])] });
 
-    await setBotMessage(aeroClient, { embeds: [embed(C.green, "🧱 Aero Client — Minecraft",
-      "Le client maison **Aero Client** pour Minecraft.\n\n" +
-      "• 🎮 Versions supportées et fonctionnalités : détail via ticket\n" +
-      "• 💎 Formules : Jour / Semaine / Mois / Lifetime\n" +
-      "• 🛒 Commandes : <#" + ticketPanel.id + ">\n\n" +
-      "Un membre du staff te répondra ici même.")] });
+    // Fiche fonctionnalités + tarifs dans le salon dédié de chaque cheat (un message du bot par salon, édité au redémarrage).
+    const botIcon = client.user?.displayAvatarURL?.({ size: 64 });
+    for (const c of CHEATS) {
+      await setBotMessage(cheatChannels[c.key], {
+        embeds: [cheatEmbed(c, { ticketPanelId: ticketPanel.id, iconURL: botIcon })],
+      });
+    }
 
     await setBotMessage(stockCh, stockPayload());
 
@@ -394,6 +420,7 @@ client.once(Events.ClientReady, async () => {
       "**`+annonce titre | message`** : publie une annonce dans <#" + annonces.id + ">.",
       "**`+maj AeroMinecraft [détails]`** (ou `+mise a jour AeroMinecraft`) : annonce une mise à jour client dans <#" + majCh.id + "> (`AeroMinecraft`, `AeroSDS`).",
       "**`+maj`** : affiche la dernière mise à jour de chaque client.",
+      "Fiches cheats (fonctionnalités + tarifs, éditées au redémarrage depuis `cheats.js`) : <#" + aeroClient.id + "> et <#" + aeroSds.id + ">.",
       "**`+stock etat`** : change le statut dans <#" + stockCh.id + "> (🟢 disponible / 🔴 rupture / 🟡 maintenance).",
       "**`+stats`** : tickets ouverts / fermés et stock.",
       "**`+avertir @membre raison`** / **`+avertissements @membre`** / **`+sanctions @membre`** / **`+effacer-avertissements @membre`** : avertissements et historique.",
