@@ -24,7 +24,7 @@ for (const file of [".env", "env.txt"]) {
 }
 
 const BRAND = "Aero Services";
-const GAMES = ["The Seven Deadly Sins: Origin"];
+const GAMES = ["The Seven Deadly Sins: Origin", "Minecraft — Aero Client"];
 const GAMES_TXT = GAMES.join(" · ");
 const ASSETS = path.join(__dirname, "assets");
 
@@ -80,13 +80,13 @@ const STOCK_STATES = {
 const stockPayload = () => {
   const s = STOCK_STATES[cfg.stock] || STOCK_STATES.disponible;
   return { embeds: [embed(s.color, s.title, s.text, [
-    { name: "🎮 Jeu", value: GAMES_TXT, inline: true },
+    { name: "🎮 Jeux", value: GAMES_TXT, inline: true },
     { name: "🛒 Commander", value: ids.panel ? "<#" + ids.panel + ">" : "Ticket", inline: true },
   ]).setTimestamp()] };
 };
 
 const TICKET_TYPES = {
-  ticket_order:   { prefix: "commande",  title: "🛒 Nouvelle commande",  desc: "Jeu : **" + GAMES_TXT + "**. Indique la **formule** souhaitée (Jour / Semaine / Mois / Lifetime) et pose tes questions — le staff te communique le prix et le moyen de paiement." },
+  ticket_order:   { prefix: "commande",  title: "🛒 Nouvelle commande",  desc: "Jeux : **" + GAMES_TXT + "**. Indique le jeu et la **formule** souhaitée (Jour / Semaine / Mois / Lifetime) et pose tes questions — le staff te communique le prix et le moyen de paiement." },
   ticket_support: { prefix: "support",   title: "🆘 Demande de support", desc: "Explique ton problème le plus précisément possible (jeu, erreur, capture si besoin)." },
   ticket_resell:  { prefix: "revendeur", title: "💼 Demande revendeur",  desc: "Présente-toi (volume souhaité, jeux visés, expérience). L'Owner prend le relais." },
 };
@@ -220,6 +220,7 @@ client.once(Events.ClientReady, async () => {
     const shop = await cat("🛒・BOUTIQUE", memberCat);
     const catalogue = await ch({ name: "catalogue", parent: shop, ow: memberRO, topic: "🗂️ Jeux et produits disponibles" });
     const stockCh = await ch({ name: "stock", parent: shop, ow: memberRO, topic: "🟢 Statut du stock en temps réel" });
+    const aeroClient = await ch({ name: "aero-client", parent: shop, ow: memberRO, topic: "🧱 Aero Client — client Minecraft" });
     const paiement = await ch({ name: "paiements", parent: shop, ow: memberRO, topic: "💳 Moyens de paiement acceptés" });
     const ticketPanel = await ch({ name: "ouvrir-un-ticket", parent: shop, ow: memberRO, topic: "🎫 Ouvre un ticket pour commander ou contacter le staff" });
 
@@ -252,7 +253,7 @@ client.once(Events.ClientReady, async () => {
     await setBotMessage(annonces, withAssets(({ banner }) => [
       embed(C.gold, "📣 Bienvenue chez " + BRAND,
         "**" + BRAND + "** — cheats et services gaming premium.\n\n" +
-        "🎮 **Jeu disponible :** " + GAMES_TXT + "\n" +
+        "🎮 **Jeux disponibles :** " + GAMES_TXT + "\n" +
         "🚀 **D'autres jeux arrivent bientôt.**\n\n" +
         "• ✅ Vérification : <#" + verif.id + ">\n" +
         "• 📜 Règles : <#" + regles.id + ">\n" +
@@ -289,13 +290,13 @@ client.once(Events.ClientReady, async () => {
       "Fonctionnalités détaillées et grille tarifaire à jour dans <#" + ticketPanel.id + ">.\n" +
       "Moyens de paiement : <#" + paiement.id + ">.",
       [
-        { name: "🎮 Jeu", value: GAMES_TXT, inline: true },
+        { name: "🎮 Jeux", value: GAMES_TXT, inline: true },
         { name: "🛒 Formules", value: "Jour · Semaine · Mois · Lifetime", inline: true },
         { name: "⚡ Livraison", value: "Via ticket, par le staff", inline: true },
       ])] });
 
     await setBotMessage(faq, { embeds: [embed(C.blue, "❓ FAQ", "Les questions les plus fréquentes. Pour le reste, ouvre un ticket.", [
-      { name: "Quels jeux sont disponibles ?", value: "Actuellement : **" + GAMES_TXT + "** (PC). D'autres jeux arrivent bientôt." },
+      { name: "Quels jeux sont disponibles ?", value: "Actuellement : **" + GAMES_TXT + "**. D'autres jeux arrivent bientôt." },
       { name: "Comment commander ?", value: "Ouvre un ticket dans <#" + ticketPanel.id + "> → bouton 🛒 Commander." },
       { name: "Quels moyens de paiement ?", value: "Voir <#" + paiement.id + ">." },
       { name: "Délai de livraison ?", value: "Le staff te répond dans le ticket et livre après paiement." },
@@ -307,9 +308,17 @@ client.once(Events.ClientReady, async () => {
     await setBotMessage(catalogue, { embeds: [embed(C.blue, "🗂️ Catalogue " + BRAND,
       "Jeux actuellement couverts par **" + BRAND + "**. Ouvre un ticket pour le détail des fonctionnalités et les prix à jour.",
       [
-        { name: "🎮 " + GAMES_TXT, value: "Cheat disponible dès maintenant — fonctionnalités, formules et tarifs communiqués dans le ticket 🛒 Commander." },
+        { name: "🎮 " + GAMES[0], value: "Cheat disponible dès maintenant — fonctionnalités, formules et tarifs communiqués dans le ticket 🛒 Commander." },
+        { name: "🧱 " + GAMES[1], value: "Client Minecraft maison — versions supportées, fonctionnalités et tarifs dans le ticket 🛒 Commander. Détails dans <#" + aeroClient.id + ">." },
         { name: "🚀 Prochainement", value: "D'autres jeux sont en préparation — surveille <#" + annonces.id + ">." },
       ])] });
+
+    await setBotMessage(aeroClient, { embeds: [embed(C.green, "🧱 Aero Client — Minecraft",
+      "Le client maison **Aero Client** pour Minecraft.\n\n" +
+      "• 🎮 Versions supportées et fonctionnalités : détail via ticket\n" +
+      "• 💎 Formules : Jour / Semaine / Mois / Lifetime\n" +
+      "• 🛒 Commandes : <#" + ticketPanel.id + ">\n\n" +
+      "Un membre du staff te répondra ici même.")] });
 
     await setBotMessage(stockCh, stockPayload());
 
@@ -324,7 +333,7 @@ client.once(Events.ClientReady, async () => {
     await setBotMessage(ticketPanel, {
       ...withAssets(({ banner, thumb }) => [
         embed(C.green, "🎫 Support & Commandes",
-          "🎮 **Jeu actuel :** " + GAMES_TXT + "\n\n" +
+          "🎮 **Jeux disponibles :** " + GAMES_TXT + "\n\n" +
           "Choisis le type de ticket ci-dessous :\n" +
           "• 🛒 **Commander** — achat d'un cheat / service\n" +
           "• 🆘 **Support** — aide, problème, question\n" +
@@ -347,7 +356,7 @@ client.once(Events.ClientReady, async () => {
       "Retrouve ici les preuves d'achat et de livraison vérifiées par le staff.\nLes membres peuvent poster leurs captures.")] });
 
     await setBotMessage(staffGuide, { embeds: [embed(C.purple, "🛠️ Guide staff", [
-      "🎮 Jeu actuel : **" + GAMES_TXT + "**",
+      "🎮 Jeux disponibles : **" + GAMES_TXT + "**",
       "",
       "**🙋 Prendre en charge** : t'assigne le ticket (visible par toute l'équipe).",
       "**/ajouter @membre** : ajoute un membre au ticket courant.",

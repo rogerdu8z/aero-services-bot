@@ -2,7 +2,7 @@
 
 Bot Discord (discord.js v14) qui construit et fait tourner le serveur de vente **Aero Services**.
 
-Jeu actuel : **The Seven Deadly Sins: Origin** (liste `GAMES` en haut de `server.js`, un seul endroit à éditer pour ajouter des jeux).
+Jeux actuels : **The Seven Deadly Sins: Origin** et **Minecraft — Aero Client** (liste `GAMES` en haut de `server.js`, un seul endroit à éditer pour ajouter des jeux).
 
 ## Setup
 
@@ -31,7 +31,7 @@ node server.js
 
 - **Rôles** : 👑 Owner (admin) · 🛠️ Staff · 💼 Revendeur · 🛒 Client · 👤 Membre
 - **📢・INFORMATIONS** (visible par tous) : `règles`, `vérification` (bouton), `annonces`, `tarifs`, `faq`
-- **🛒・BOUTIQUE** (membres vérifiés) : `catalogue`, `stock` (statut live), `paiements`, `ouvrir-un-ticket` (3 boutons : Commander / Support / Revendeur)
+- **🛒・BOUTIQUE** (membres vérifiés) : `catalogue`, `stock` (statut live), `aero-client` (Minecraft), `paiements`, `ouvrir-un-ticket` (3 boutons : Commander / Support / Revendeur)
 - **💬・COMMUNAUTÉ** (membres vérifiés) : `général` (slowmode 5 s), `entraide`, `screenshots`, `🔊・vocal` (limite 25)
 - **⭐・AVIS CLIENTS** (membres vérifiés) : `avis-clients` (slowmode 60 s), `preuves`
 - **🎫・TICKETS** (privé) : salons `commande-<pseudo>` / `support-<pseudo>` / `revendeur-<pseudo>` créés à la demande
