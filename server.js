@@ -13,7 +13,7 @@ const {
 const { reloadModerationStore } = require("./moderation");
 const { handlePrefixMessage, handleHelpComponent, installSnipe, getSnipe } = require("./prefix");
 const persist = require("./persist");
-const { CHEATS, priceSummary, cheatEmbed } = require("./cheats");
+const { CHEATS, priceSummary, cheatEmbed, publishPendingUpdates } = require("./cheats");
 
 // charge les variables d'env depuis .env ou env.txt (sans dépendance externe)
 for (const file of [".env", "env.txt"]) {
@@ -301,9 +301,10 @@ client.once(Events.ClientReady, async () => {
       "Toutes les nouvelles versions des clients **" + BRAND + "** sont annoncées ici.\n\n" +
       "• 🧱 **Aero Client — Minecraft**\n" +
       "• ⚔️ **AeroClient — The Seven Deadly Sins: Origin**\n\n" +
-      "Le staff publie chaque mise à jour avec la commande `+maj <client> [détails]` — pense à vérifier ce salon avant de signaler un bug ou de redemander une version.",
+      "**Publication automatique** : dès qu'une nouvelle version d'un client est poussée (changelog du projet), le bot publie ici le patch — client concerné, version et liste des ajouts / correctifs. Le staff peut aussi annoncer manuellement avec `+maj <client> [détails]`.\n" +
+      "Pense à vérifier ce salon avant de signaler un bug ou de redemander une version.",
       [
-        { name: "🔄 Dernière mise à jour", value: "Chaque annonce indique le client concerné, la date et les nouveautés.", inline: false },
+        { name: "🔄 Dernière mise à jour", value: "Chaque annonce indique le client concerné, la version, la date et les nouveautés.", inline: false },
         { name: "🛒 Commander / renouveler", value: "Ouvre un ticket dans <#" + ticketPanel.id + ">.", inline: false },
       ])] });
 
@@ -372,6 +373,23 @@ client.once(Events.ClientReady, async () => {
         embeds: [cheatEmbed(c, { ticketPanelId: ticketPanel.id, iconURL: botIcon })],
       });
     }
+
+    // Publication automatique des nouvelles versions : compare le changelog (cheats.data.json) à l'état `published`
+    // (config.json persisté sur la branche state). Une entrée n'est publiée qu'une seule fois.
+    try {
+      const publishedCount = await publishPendingUpdates({
+        cfg,
+        send: payload => majCh.send(payload),
+        cheatChannelId: key => cheatChannels[key]?.id,
+        ticketPanelId: ticketPanel.id,
+        iconURL: botIcon,
+        log: async (c, entry) => {
+          console.log(`mise à jour auto publiée : ${c.short} v${entry.version}`);
+          await logTo(g, { embeds: [embed(C.blue, "🔄 Mise à jour publiée", `**${c.short}** **v${entry.version}** annoncé automatiquement dans <#${majCh.id}>.`)] });
+        },
+      });
+      if (publishedCount) saveCfg();
+    } catch (e) { console.error("publication mises à jour:", e); }
 
     await setBotMessage(stockCh, stockPayload());
 

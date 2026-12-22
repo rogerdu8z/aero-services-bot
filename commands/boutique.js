@@ -73,7 +73,7 @@ module.exports = [
           return {
             name: `${c.emoji} ${c.short}`,
             value: last
-              ? `Dernière mise à jour <t:${Math.floor(last.at / 1000)}:R> par <@${last.by}>`
+              ? `Dernière mise à jour <t:${Math.floor(last.at / 1000)}:R>${last.by ? ` par <@${last.by}>` : " (automatique)"}${last.version ? ` — **v${last.version}**` : ""}${last.note ? `\n${truncate(last.note, 120)}` : ""}`
               : "Aucune mise à jour enregistrée",
             inline: true,
           };

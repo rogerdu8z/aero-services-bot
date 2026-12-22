@@ -1,10 +1,21 @@
-// Aero Services — fiches des cheats : salons dédiés, fonctionnalités et tarifs.
-// Pour ajouter un cheat : dupliquer une entrée, mettre un `key` / `channel` unique (le salon sera créé au démarrage).
+// Aero Services — fiches des cheats : salons dédiés, fonctionnalités, tarifs et changelog.
+// Les données version / tagline / features / changelog viennent de `cheats.data.json`, généré par
+// `scripts/sync-cheats.js` à partir des manifestes `aero-cheat.json` des projets (mincraft, SDSExternal).
+// Le bot réédite la fiche du salon à chaque démarrage et publie automatiquement les nouvelles versions
+// du changelog dans #mises-à-jour (état `published` dans config.json).
+const fs = require("fs");
+const path = require("path");
 const { COLORS, BRAND, card } = require("./ui");
 
 const PRICE_UNITS = ["1 jour", "1 semaine", "1 mois", "À vie"];
 
-const CHEATS = [
+const DATA = (() => {
+  try { return JSON.parse(fs.readFileSync(path.join(__dirname, "cheats.data.json"), "utf8")); }
+  catch { return {}; }
+})();
+
+// Infos fixes (marque, salon, tarifs) — modifiables ici. Le reste vient des manifestes des projets.
+const BASE = [
   {
     key: "minecraft",
     short: "AeroMinecraft",
@@ -15,38 +26,6 @@ const CHEATS = [
     game: "Minecraft 1.8.9 · Lunar Client",
     topic: "🧱 Aero Client — Minecraft : fonctionnalités, tarifs et commande",
     aliases: ["minecraft", "mc", "aerominecraft", "aeroclientminecraft", "aero mc"],
-    tagline:
-      "Le client **Aero Client** pour Minecraft, compatible **Lunar Client 1.8.9** sous Windows.\n" +
-      "Le launcher détecte le jeu, injecte le module et ouvre le menu des modules.",
-    features: [
-      {
-        name: "⚙️ Autoclicker",
-        value:
-          "• Cadence de **1 à 20 CPS** (min / max réglables)\n" +
-          "• Clics aléatoires pour un rythme naturel\n" +
-          "• Maintenir le clic gauche\n" +
-          "• Armes uniquement\n" +
-          "• Éviter les blocs · casser les blocs",
-      },
-      {
-        name: "🎯 Aim Assist",
-        value:
-          "• Vitesse de visée réglable (5 à 180 °/s)\n" +
-          "• Champ de vision (5 à 120°)\n" +
-          "• Distance maximale jusqu'à 6 blocs\n" +
-          "• Cibles visibles uniquement\n" +
-          "• Visée verticale optionnelle\n" +
-          "• Actif seulement clic gauche maintenu (option)",
-      },
-      {
-        name: "🎛️ Confort",
-        value:
-          "• Launcher dédié : détection de Lunar Client 1.8.9 et diagnostic de connexion\n" +
-          "• Raccourcis clavier / souris configurables pour chaque module\n" +
-          "• Thèmes et palettes de couleurs\n" +
-          "• Déchargement propre du module à la fermeture",
-      },
-    ],
     prices: { "1 jour": "2 €", "1 semaine": "5 €", "1 mois": "10 €", "À vie": "25 €" },
   },
   {
@@ -59,42 +38,20 @@ const CHEATS = [
     game: "The Seven Deadly Sins: Origin",
     topic: "⚔️ AeroClient — The Seven Deadly Sins: Origin : fonctionnalités, tarifs et commande",
     aliases: ["sds", "sdsorigin", "aerosds", "aeroclient", "aeroclientsds", "origin", "seven", "thesevendeadlyssinsorigin"],
-    tagline:
-      "Cheat **externe** pour **The Seven Deadly Sins: Origin** : aucune injection dans le jeu.\n" +
-      "Lecture mémoire via le driver kernel maison **RbShield**, overlay D3D11 et menu ImGui en français.",
-    features: [
-      {
-        name: "👁️ ESP",
-        value:
-          "• Monstres, objets & ressources et autres joueurs\n" +
-          "• Sous-catégories d'objets : coffres, livres, papillons, éclats Stella, champignons, fleurs, autres\n" +
-          "• Boîtes, étiquettes, distance et snaplines (désactivées par défaut)\n" +
-          "• Portée jusqu'à 250 m, filtres par catégorie\n" +
-          "• Style réglable : largeur des boîtes, épaisseur des traits, taille du texte, fond des étiquettes\n" +
-          "• Découpé sur la fenêtre du jeu (aucun débordement sur un second écran)",
-      },
-      {
-        name: "⚔️ Kill Aura (PvE)",
-        value:
-          "• Cible uniquement les monstres, le plus proche dans un rayon de 10 m (3D)\n" +
-          "• Alignement caméra + clics automatiques (70 ms par défaut)\n" +
-          "• Réglages : rayon, dénivelé max, tolérance, intervalle de clic, pas souris, gain, échelle sensibilité, hauteur de visée\n" +
-          "• Touche par défaut : **F2** (maintenir) ou toujours actif\n" +
-          "• 100 % externe : uniquement des entrées souris, aucune écriture mémoire",
-      },
-      {
-        name: "🎛️ Confort & discrétion",
-        value:
-          "• 100 % externe : aucune injection dans le jeu\n" +
-          "• Lecture mémoire via le driver kernel maison **RbShield** (compatible XIGNCODE3 — charger le driver avant le jeu)\n" +
-          "• Overlay D3D11 click-through, menu ImGui en français (`INSERT`), mode maître `F1`\n" +
-          "• Launcher automatique : vérification du driver, attente du jeu, compte à rebours 5 s\n" +
-          "• Configuration sauvegardée automatiquement (`aeroclient_config.json`)",
-      },
-    ],
     prices: { "1 jour": "3 €", "1 semaine": "6 €", "1 mois": "12 €", "À vie": "30 €" },
   },
 ];
+
+const CHEATS = BASE.map(c => {
+  const d = DATA[c.key] || {};
+  return {
+    ...c,
+    tagline: d.tagline || "",
+    features: Array.isArray(d.features) ? d.features : [],
+    version: d.version || "1.0.0",
+    changelog: Array.isArray(d.changelog) ? d.changelog : [],
+  };
+});
 
 const priceField = cheat => ({
   name: "💎 Tarifs",
@@ -123,4 +80,91 @@ function cheatEmbed(cheat, { ticketPanelId, iconURL } = {}) {
   });
 }
 
-module.exports = { CHEATS, PRICE_UNITS, priceField, priceSummary, cheatEmbed };
+// Découpe les lignes de changelog en blocs <= 1024 caractères (limite Discord des fields).
+const PATCH_LIMIT = 1000;
+const PATCH_MAX_FIELDS = 4;
+
+function patchFields(changes) {
+  const lines = (changes || []).map(c => "• " + String(c).trim()).filter(l => l.length > 2);
+  const fields = [];
+  let current = "";
+  for (let line of lines) {
+    if (line.length > PATCH_LIMIT) line = line.slice(0, PATCH_LIMIT - 1) + "…";
+    if (current && current.length + 1 + line.length > PATCH_LIMIT) { fields.push(current); current = line; }
+    else current = current ? current + "\n" + line : line;
+  }
+  if (current) fields.push(current);
+  if (!fields.length) fields.push("Mise à jour interne.");
+  let kept = fields;
+  if (kept.length > PATCH_MAX_FIELDS) {
+    kept = kept.slice(0, PATCH_MAX_FIELDS);
+    kept[kept.length - 1] = kept[kept.length - 1].slice(0, PATCH_LIMIT - 45) + "\n… (suite dans le changelog du projet)";
+  }
+  const total = kept.length;
+  return kept.map((value, i) => ({
+    name: total > 1 ? `📝 Patch (${i + 1}/${total})` : "📝 Patch",
+    value,
+    inline: false,
+  }));
+}
+
+// Embed de mise à jour publié automatiquement dans #mises-à-jour (ou manuellement via +maj).
+function updateEmbed(cheat, entry, { cheatChannelId, ticketPanelId, iconURL } = {}) {
+  const fields = [
+    ...patchFields(entry.changes),
+    { name: "📦 Client", value: `${cheat.emoji} ${cheat.label} · **v${entry.version}**`, inline: true },
+    { name: "📅 Date", value: entry.date || "—", inline: true },
+  ];
+  if (cheatChannelId) fields.push({ name: "🧾 Fiche complète", value: `<#${cheatChannelId}>`, inline: true });
+  if (ticketPanelId) fields.push({ name: "🛒 Commander", value: `Ouvre un ticket dans <#${ticketPanelId}> → bouton **🛒 Commander**.`, inline: false });
+  const description =
+    `${cheat.emoji} **${cheat.label}** vient d'être mis à jour — **v${entry.version}**.` +
+    (entry.title ? `\n**${entry.title}**` : "");
+  return card({
+    color: COLORS.accent,
+    author: iconURL ? { name: `${BRAND} • Mise à jour client`, iconURL } : { name: `${BRAND} • Mise à jour client` },
+    title: `${cheat.emoji} ${cheat.short} — mise à jour v${entry.version}`,
+    description,
+    fields,
+    footer: `${BRAND} • ${cheat.short} • v${entry.version}`,
+  });
+}
+
+// Entrées de changelog plus récentes que la version publiée, de la plus ancienne à la plus récente.
+// - jamais publié → uniquement la dernière entrée (pas de spam de l'historique)
+// - version publiée introuvable → uniquement la dernière entrée
+function pendingChangelog(cheat, publishedVersion) {
+  const log = Array.isArray(cheat.changelog) ? cheat.changelog : [];
+  if (!log.length) return [];
+  if (!publishedVersion) return [log[0]];
+  const idx = log.findIndex(e => e.version === publishedVersion);
+  if (idx === 0) return [];
+  if (idx === -1) return [log[0]];
+  return log.slice(0, idx).reverse();
+}
+
+// Publie les entrées de changelog non encore publiées (cfg.published[cheat.key] = dernière version annoncée).
+// `send(payload)` envoie dans #mises-à-jour, `cheatChannelId(key)` donne l'id du salon fiche, `log(cheat, entry)` journalise.
+// Retourne le nombre d'annonces envoyées. cfg.updates et cfg.published sont mis à jour (à sauvegarder par l'appelant).
+async function publishPendingUpdates({ cheats = CHEATS, cfg, send, log, cheatChannelId = () => null, ticketPanelId, iconURL, now = () => Date.now() }) {
+  if (!cfg.published || typeof cfg.published !== "object") cfg.published = {};
+  let count = 0;
+  for (const cheat of cheats) {
+    const pending = pendingChangelog(cheat, cfg.published[cheat.key]);
+    if (!pending.length) continue;
+    for (const entry of pending) {
+      await send({
+        embeds: [updateEmbed(cheat, entry, { cheatChannelId: cheatChannelId(cheat.key), ticketPanelId, iconURL })],
+        allowedMentions: { parse: [] },
+      });
+      if (!cfg.updates || typeof cfg.updates !== "object") cfg.updates = {};
+      cfg.updates[cheat.key] = { at: now(), by: null, note: entry.title || "", version: entry.version };
+      cfg.published[cheat.key] = entry.version;
+      count++;
+      if (log) await log(cheat, entry);
+    }
+  }
+  return count;
+}
+
+module.exports = { CHEATS, PRICE_UNITS, priceField, priceSummary, cheatEmbed, updateEmbed, pendingChangelog, patchFields, publishPendingUpdates };
