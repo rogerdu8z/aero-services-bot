@@ -43,7 +43,10 @@ module.exports = [
       const channel = await ctx.guild.channels.fetch(ctx.ids.annonces).catch(() => null);
       if (!channel) return ctx.fail("Salon annonces introuvable.");
       const embed = ui.card({ color: ui.COLORS.gold, title: "📢 " + truncate(title, 240), description: message });
-      await channel.send({ embeds: [embed], allowedMentions: { parse: [] } });
+      const ping = ctx.ids.pingRoles?.annonces;
+      await channel.send(ping
+        ? { content: `<@&${ping}>`, embeds: [embed], allowedMentions: { roles: [ping] } }
+        : { embeds: [embed], allowedMentions: { parse: [] } });
       return ctx.ok("Annonce publiée", `L'annonce a été envoyée dans <#${channel.id}>.`);
     },
   },
@@ -109,7 +112,10 @@ module.exports = [
         ],
         footer: ui.BRAND + " • mises à jour",
       });
-      await channel.send({ embeds: [embed], allowedMentions: { parse: [] } });
+      const ping = ctx.ids.pingRoles?.updates;
+      await channel.send(ping
+        ? { content: `<@&${ping}>`, embeds: [embed], allowedMentions: { roles: [ping] } }
+        : { embeds: [embed], allowedMentions: { parse: [] } });
       await ctx.host.logTo(ctx.guild, { embeds: [ui.info("🔄 Mise à jour publiée", `**${client.short}** annoncé dans <#${channel.id}> (par <@${ctx.author.id}>).`)] });
       return ctx.ok("Mise à jour publiée", `L'annonce de **${client.short}** a été envoyée dans <#${channel.id}>.`);
     },

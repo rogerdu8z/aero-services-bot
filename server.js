@@ -111,6 +111,15 @@ const TICKET_TYPES = {
   ticket_resell:  { prefix: "revendeur", title: "💼 Demande revendeur",  desc: "Présente-toi (volume souhaité, jeux visés, expérience). L'Owner prend le relais." },
 };
 
+// Rôles libre-service du panneau #rôles (boutons) — aussi utilisés pour les pings automatiques.
+const SELF_ROLES = [
+  { key: "annonces",  label: "Annonces",      emoji: "🔔", desc: "Nouveautés et annonces du serveur", style: ButtonStyle.Primary },
+  { key: "updates",   label: "Mises à jour",  emoji: "🔄", desc: "Nouvelles versions des clients",   style: ButtonStyle.Primary },
+  { key: "promos",    label: "Promotions",    emoji: "🎁", desc: "Offres et promotions",             style: ButtonStyle.Primary },
+  { key: "sds",       label: "SDS Origin",    emoji: "⚔️", desc: "The Seven Deadly Sins: Origin",     style: ButtonStyle.Secondary },
+  { key: "minecraft", label: "Minecraft",     emoji: "🧱", desc: "Aero Client — Minecraft",          style: ButtonStyle.Secondary },
+];
+
 const ticketRow = claimedBy => new ActionRowBuilder().addComponents(
   new ButtonBuilder()
     .setCustomId("ticket_claim")
@@ -203,15 +212,23 @@ client.once(Events.ClientReady, async () => {
     const iconFile = findAsset("icon");
     if (iconFile && !g.icon) await g.setIcon(path.join(ASSETS, iconFile)).catch(e => console.warn("icône:", e.message));
 
-    const role = async (name, color, hoist, permissions = []) =>
-      g.roles.cache.find(r => r.name === name) || await g.roles.create({ name, colors: { primaryColor: color }, hoist, permissions });
+    const role = async (name, color, hoist, permissions = [], mentionable = false) =>
+      g.roles.cache.find(r => r.name === name) || await g.roles.create({ name, colors: { primaryColor: color }, hoist, permissions, mentionable });
 
     const STAFF_PERMS = [P.ManageChannels, P.ManageMessages, P.KickMembers, P.BanMembers, P.ModerateMembers, P.ManageRoles, P.ManageNicknames];
     const rOwner  = await role("👑 Owner", C.gold, true, [P.Administrator]);
     const rStaff  = await role("🛠️ Staff", C.blue, true, STAFF_PERMS);
+    const rVip    = await role("💎 VIP", C.gold, true);
+    const rPartner = await role("🤝 Partenaire", C.orange, true);
     const rResell = await role("💼 Revendeur", C.purple, true);
     const rBuyer  = await role("🛒 Client", C.green, true);
     const rMembre = await role("👤 Membre", 0x95a5a6, false);
+    // Rôles de notification / intérêt (mentionnables, libre-service via #rôles).
+    const rPingAnnonces = await role("🔔 Annonces", C.blue, false, [], true);
+    const rPingUpdates  = await role("🔄 Mises à jour", 0x00b8d4, false, [], true);
+    const rPingPromos   = await role("🎁 Promotions", 0xe91e63, false, [], true);
+    const rPingSds      = await role("⚔️ SDS Origin", C.purple, false, [], true);
+    const rPingMc       = await role("🧱 Minecraft", C.green, false, [], true);
     // Complète les permissions des rôles déjà existants (sans retirer celles ajoutées à la main).
     const ensurePerms = async (r, perms) => {
       const wanted = perms.reduce((acc, perm) => acc | perm, 0n);
@@ -220,17 +237,37 @@ client.once(Events.ClientReady, async () => {
     };
     await ensurePerms(rOwner, [P.Administrator]);
     await ensurePerms(rStaff, STAFF_PERMS);
+    for (const r of [rPingAnnonces, rPingUpdates, rPingPromos, rPingSds, rPingMc]) {
+      if (!r.mentionable) await r.setMentionable(true, "Rôle de notification Aero").catch(e => console.warn("mentionnable " + r.name + ":", e.message));
+    }
+    const pingRoles = {
+      annonces: rPingAnnonces.id,
+      updates: rPingUpdates.id,
+      promos: rPingPromos.id,
+      sds: rPingSds.id,
+      minecraft: rPingMc.id,
+    };
 
-    ids = { owner: rOwner.id, staff: rStaff.id, membre: rMembre.id };
+    ids = { owner: rOwner.id, staff: rStaff.id, membre: rMembre.id, pingRoles };
 
-    // hiérarchie : Owner > Staff > Revendeur > Client > Membre, sous le rôle du bot
+    // hiérarchie : Owner > Staff > VIP > Partenaire > Revendeur > Client > Membre, sous le rôle du bot
     try {
-      const top = g.members.me?.roles.highest.position ?? 0;
-      const ordered = [rOwner, rStaff, rResell, rBuyer, rMembre];
-      if (top > ordered.length) {
-        for (let k = 0; k < ordered.length; k++) {
-          const target = top - 1 - k;
-          if (ordered[k].position !== target) await ordered[k].setPosition(target).catch(() => {});
+      const meRole = g.members.me?.roles?.highest;
+      const ordered = [rOwner, rStaff, rVip, rPartner, rResell, rBuyer, rMembre];
+      if (meRole) {
+        const topTarget = Math.max(ordered.length + 1, g.roles.cache.size - 1);
+        let top = meRole.position;
+        if (top < topTarget) {
+          await meRole.setPosition(topTarget, "Hiérarchie des rôles Aero").catch(() => {});
+          top = (await g.roles.fetch(meRole.id).catch(() => meRole))?.position ?? top;
+        }
+        if (top > ordered.length) {
+          const freshRoles = await g.roles.fetch().catch(() => null);
+          for (let k = 0; k < ordered.length; k++) {
+            const target = top - 1 - k;
+            const current = freshRoles?.get(ordered[k].id)?.position ?? ordered[k].position;
+            if (current !== target) await ordered[k].setPosition(target, "Hiérarchie des rôles Aero").catch(() => {});
+          }
         }
       }
     } catch (e) { console.warn("hiérarchie rôles:", e.message); }
@@ -313,6 +350,7 @@ client.once(Events.ClientReady, async () => {
     const general = await ch({ name: "général", parent: commu, topic: "💬 Discussion libre avec la communauté", slow: 5 });
     await ch({ name: "entraide", parent: commu, topic: "🆘 Aide entre membres et réglages" });
     await ch({ name: "screenshots", parent: commu, topic: "📸 Partage tes plus belles actions" });
+    const rolesCh = await ch({ name: "rôles", parent: commu, ow: memberRO, topic: "🔔 Choisis tes rôles de notification et de jeu (boutons ci-dessous)" });
     await ch({ name: "🔊・vocal", parent: commu, ow: [], type: ChannelType.GuildVoice, userLimit: 25 });
 
     // ⭐・AVIS CLIENTS — membres vérifiés
@@ -329,7 +367,7 @@ client.once(Events.ClientReady, async () => {
 
     ids = {
       ...ids, annonces: annonces.id, updates: majCh.id, logs: logs.id, ticketsCat: ticketsCat.id,
-      general: general.id, panel: ticketPanel.id, stock: stockCh.id,
+      general: general.id, panel: ticketPanel.id, stock: stockCh.id, roles: rolesCh.id,
       cheats: Object.fromEntries(CHEATS.map(c => [c.key, cheatChannels[c.key].id])),
       aeroMc: aeroClient.id, aeroSds: aeroSds.id,
     };
@@ -430,7 +468,12 @@ client.once(Events.ClientReady, async () => {
     try {
       const publishedCount = await publishPendingUpdates({
         cfg,
-        send: payload => majCh.send(payload),
+        send: payload => {
+          const ping = ids.pingRoles?.updates;
+          return majCh.send(ping
+            ? { ...payload, content: `<@&${ping}>`, allowedMentions: { roles: [ping] } }
+            : payload);
+        },
         cheatChannelId: key => cheatChannels[key]?.id,
         ticketPanelId: ticketPanel.id,
         iconURL: botIcon,
@@ -469,6 +512,20 @@ client.once(Events.ClientReady, async () => {
       )],
     });
 
+    // Rôles libre-service : panneau à boutons dans #rôles (toggle Annonces / Mises à jour / Promotions / jeux).
+    const roleButtons = SELF_ROLES.map(r => new ButtonBuilder()
+      .setCustomId("role_toggle:" + r.key).setLabel(r.label).setEmoji(r.emoji).setStyle(r.style));
+    await setBotMessage(rolesCh, {
+      embeds: [embed(C.blue, "🔔 Rôles & notifications",
+        "Choisis les rôles qui t'intéressent en cliquant sur les boutons ci-dessous.\n\n" +
+        SELF_ROLES.map(r => `${r.emoji} **${r.label}** — ${r.desc}`).join("\n") +
+        "\n\nClique une fois pour obtenir le rôle, reclique pour le retirer.\nLes rôles **💎 VIP** et **🤝 Partenaire** sont attribués par le staff.")],
+      components: [
+        new ActionRowBuilder().addComponents(...roleButtons.slice(0, 3)),
+        new ActionRowBuilder().addComponents(...roleButtons.slice(3)),
+      ],
+    });
+
     await setBotMessage(avis, withAssets(({ thumb }) => [
       embed(C.green, "⭐ Avis clients",
         "Tu as commandé chez **" + BRAND + "** ?\nPoste ici une capture + ton retour d'expérience.\n\nLes avis sont vérifiés par le staff.").setThumbnail(thumb || null),
@@ -497,6 +554,7 @@ client.once(Events.ClientReady, async () => {
       "**`+purge 50`** (`+clear`) / **`+lock`** / **`+unlock`** / **`+hide`** / **`+unhide`** / **`+slowmode 10s`** / **`+snipe`** : outils de salon.",
       "**`+addrole @membre rôle`** / **`+delrole @membre rôle`** / **`+nick @membre pseudo`** : rôles et pseudos.",
       "**`+automod activer|desactiver`** : anti-spam, invitations Discord et mentions excessives.",
+      "Rôles : <#" + rolesCh.id + "> (boutons libre-service 🔔 Annonces / 🔄 Mises à jour / 🎁 Promotions / ⚔️ SDS Origin / 🧱 Minecraft) ; 💎 VIP et 🤝 Partenaire via `+addrole`.",
       "",
       "Rappels : jamais de vente hors ticket · jamais de remboursement après livraison · attribue le rôle 🛒 Client après un achat.",
     ].join("\n"))] });
@@ -606,6 +664,20 @@ async function onButton(i) {
     const gen = await i.guild.channels.fetch(ids.general).catch(() => null);
     if (gen) await gen.send(`👋 Bienvenue <@${i.user.id}> chez **${BRAND}** !`).catch(() => {});
     return i.reply({ content: `✅ Accès débloqué — bienvenue chez **${BRAND}** ! Direction <#${ids.general}> et <#${ids.panel}>.`, ephemeral: true });
+  }
+
+  if (i.customId.startsWith("role_toggle:")) {
+    const key = i.customId.slice("role_toggle:".length);
+    const roleId = ids.pingRoles?.[key];
+    const meta = SELF_ROLES.find(r => r.key === key);
+    if (!roleId || !meta) return i.reply({ content: "Ce rôle n'est plus disponible.", ephemeral: true });
+    const has = i.member.roles.cache.has(roleId);
+    if (has) await i.member.roles.remove(roleId, "Rôle de notification retiré");
+    else await i.member.roles.add(roleId, "Rôle de notification ajouté");
+    return i.reply({
+      content: has ? `➖ Rôle **${meta.emoji} ${meta.label}** retiré.` : `➕ Rôle **${meta.emoji} ${meta.label}** ajouté.`,
+      ephemeral: true,
+    });
   }
 
   if (TICKET_TYPES[i.customId]) {
