@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#070b16"/>
+      <stop offset="0.55" stop-color="#0c1430"/>
+      <stop offset="1" stop-color="#160b2e"/>
+    </linearGradient>
+    <radialGradient id="glowC" cx="0.25" cy="0.2" r="0.6">
+      <stop offset="0" stop-color="#22d3ee" stop-opacity="0.4"/>
+      <stop offset="1" stop-color="#22d3ee" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowV" cx="0.78" cy="0.82" r="0.62">
+      <stop offset="0" stop-color="#8b5cf6" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#8b5cf6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#67e8f9"/>
+      <stop offset="0.5" stop-color="#3b82f6"/>
+      <stop offset="1" stop-color="#a855f7"/>
+    </linearGradient>
+    <linearGradient id="shieldIn" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#121d40"/>
+      <stop offset="1" stop-color="#0a1024"/>
+    </linearGradient>
+    <linearGradient id="bolt" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fef08a"/>
+      <stop offset="0.5" stop-color="#fbbf24"/>
+      <stop offset="1" stop-color="#f59e0b"/>
+    </linearGradient>
+    <linearGradient id="wing" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#67e8f9"/>
+      <stop offset="1" stop-color="#7c3aed"/>
+    </linearGradient>
+    <filter id="blur8" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="8"/></filter>
+    <filter id="blur4" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="4"/></filter>
+  </defs>
+
+  <rect width="512" height="512" rx="104" fill="url(#bg)"/>
+  <rect width="512" height="512" rx="104" fill="url(#glowC)"/>
+  <rect width="512" height="512" rx="104" fill="url(#glowV)"/>
+  <rect x="12" y="12" width="488" height="488" rx="94" fill="none" stroke="#3b82f6" stroke-opacity="0.28" stroke-width="2"/>
+
+  <!-- ailes gauche -->
+  <g fill="url(#wing)" opacity="0.92">
+    <path d="M150 190 C 110 158, 70 146, 36 148 C 64 172, 96 198, 140 224 Z"/>
+    <path d="M136 238 C 96 224, 54 220, 22 230 C 54 250, 92 268, 134 284 Z"/>
+    <path d="M134 294 C 100 292, 66 300, 40 318 C 72 328, 104 340, 142 346 Z"/>
+  </g>
+  <g fill="url(#wing)" opacity="0.92" transform="translate(512,0) scale(-1,1)">
+    <path d="M150 190 C 110 158, 70 146, 36 148 C 64 172, 96 198, 140 224 Z"/>
+    <path d="M136 238 C 96 224, 54 220, 22 230 C 54 250, 92 268, 134 284 Z"/>
+    <path d="M134 294 C 100 292, 66 300, 40 318 C 72 328, 104 340, 142 346 Z"/>
+  </g>
+
+  <!-- lueur bouclier -->
+  <path d="M256 108 C 296 138, 342 152, 388 156 L 388 268 C 388 358, 332 418, 256 454 C 180 418, 124 358, 124 268 L 124 156 C 170 152, 216 138, 256 108 Z"
+        fill="none" stroke="url(#edge)" stroke-width="12" filter="url(#blur8)" opacity="0.85"/>
+
+  <!-- bouclier -->
+  <path d="M256 108 C 296 138, 342 152, 388 156 L 388 268 C 388 358, 332 418, 256 454 C 180 418, 124 358, 124 268 L 124 156 C 170 152, 216 138, 256 108 Z"
+        fill="url(#edge)"/>
+  <path d="M256 136 C 288 158, 326 170, 362 174 L 362 266 C 362 340, 314 392, 256 422 C 198 392, 150 340, 150 266 L 150 174 C 186 170, 224 158, 256 136 Z"
+        fill="url(#shieldIn)"/>
+
+  <!-- éclair -->
+  <path d="M272 172 L 198 298 L 246 298 L 220 396 L 316 256 L 264 256 Z" fill="#fbbf24" filter="url(#blur8)" opacity="0.85"/>
+  <path d="M272 172 L 198 298 L 246 298 L 220 396 L 316 256 L 264 256 Z" fill="url(#bolt)"/>
+
+  <!-- étoiles / reflets -->
+  <g fill="#e0f2fe">
+    <path d="M96 112 L 102 126 L 116 132 L 102 138 L 96 152 L 90 138 L 76 132 L 90 126 Z" opacity="0.9"/>
+    <path d="M418 118 L 422 128 L 432 132 L 422 136 L 418 146 L 414 136 L 404 132 L 414 128 Z" opacity="0.75"/>
+    <path d="M400 384 L 404 393 L 413 397 L 404 401 L 400 410 L 396 401 L 387 397 L 396 393 Z" opacity="0.7"/>
+  </g>
+  <circle cx="96" cy="132" r="3" fill="#67e8f9" opacity="0.7" filter="url(#blur4)"/>
+  <circle cx="420" cy="408" r="4" fill="#a855f7" opacity="0.7" filter="url(#blur4)"/>
+</svg>

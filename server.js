@@ -1,0 +1,522 @@
+// Aero Services — constructeur de serveur Discord + bot complet (vérification, tickets, transcripts, logs, stock, slash commands)
+// Setup : npm i
+// 1) Bot Discord : https://discord.com/developers/applications (aucun intent privilégié requis)
+// 2) Invite-le sur ton serveur avec la permission Administrateur (scopes bot + applications.commands)
+// 3) Remplis .env (DISCORD_TOKEN, GUILD_ID) puis : node server.js   (sans GUILD_ID : premier serveur du bot)
+
+const fs = require("fs");
+const path = require("path");
+const {
+  Client, GatewayIntentBits, ChannelType, PermissionFlagsBits: P,
+  EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, Events,
+  SlashCommandBuilder,
+} = require("discord.js");
+
+// charge les variables d'env depuis .env ou env.txt (sans dépendance externe)
+for (const file of [".env", "env.txt"]) {
+  try {
+    for (const line of fs.readFileSync(path.join(__dirname, file), "utf8").split(/\r?\n/)) {
+      const m = line.match(/^\s*([A-Z_]+)\s*=\s*(.+?)\s*$/);
+      if (m && !process.env[m[1]]) process.env[m[1]] = m[2].replace(/^["']|["']$/g, "");
+    }
+    break;
+  } catch {}
+}
+
+const BRAND = "Aero Services";
+const GAMES = ["The Seven Deadly Sins: Origin"];
+const GAMES_TXT = GAMES.join(" · ");
+const ASSETS = path.join(__dirname, "assets");
+
+// serveur HTTP minimal pour les hébergeurs qui exigent un port (Render, Koyeb, Railway…)
+if (process.env.PORT) {
+  require("http").createServer((req, res) => {
+    res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8" });
+    res.end(BRAND + " — bot en ligne");
+  }).listen(process.env.PORT, () => console.log("HTTP keepalive sur le port " + process.env.PORT));
+}
+
+const C = { gold: 0xf1c40f, blue: 0x3498db, purple: 0x9b59b6, green: 0x2ecc71, red: 0xe74c3c, dark: 0x2b2d31, orange: 0xe67e22 };
+
+const CFG_PATH = path.join(__dirname, "config.json");
+let cfg = { ticketsClosed: 0, stock: "disponible" };
+try { cfg = { ...cfg, ...JSON.parse(fs.readFileSync(CFG_PATH, "utf8")) }; } catch {}
+const saveCfg = () => { try { fs.writeFileSync(CFG_PATH, JSON.stringify(cfg, null, 2)); } catch (e) { console.error("config:", e); } };
+
+const client = new Client({ intents: [GatewayIntentBits.Guilds] });
+let ids = {};               // ids rôles / salons (remplis au démarrage)
+const claimed = new Map();  // channelId ticket -> staffId qui a pris en charge
+
+const findAsset = base => {
+  for (const ext of [".png", ".jpg", ".jpeg", ".webp"]) {
+    const f = base + ext;
+    if (fs.existsSync(path.join(ASSETS, f))) return f;
+  }
+  return null;
+};
+
+const embed = (color, title, description, fields) => {
+  const b = new EmbedBuilder().setColor(color).setTitle(title).setFooter({ text: BRAND });
+  if (description) b.setDescription(description);
+  if (fields) b.addFields(fields);
+  return b;
+};
+
+// construit un payload avec pièces jointes (bannière / icône) si les assets existent
+const withAssets = (build, { banner = false, thumb = false } = {}) => {
+  const files = [];
+  const ref = f => { if (!f) return undefined; files.push({ attachment: path.join(ASSETS, f), name: f }); return "attachment://" + f; };
+  const bannerFile = banner ? findAsset("banner") : null;
+  const iconFile = thumb ? findAsset("icon") : null;
+  const embeds = build({ banner: ref(bannerFile), thumb: ref(iconFile) });
+  return files.length ? { embeds, files } : { embeds };
+};
+
+const STOCK_STATES = {
+  disponible:  { color: C.green,  title: "🟢 STOCK DISPONIBLE", text: "**" + GAMES_TXT + "** est disponible à la commande." },
+  rupture:     { color: C.red,    title: "🔴 RUPTURE DE STOCK",  text: "**" + GAMES_TXT + "** est momentanément épuisé. Reviens vite !" },
+  maintenance: { color: C.gold,   title: "🟡 MAINTENANCE EN COURS", text: "Mise à jour en cours — commandes temporairement suspendues." },
+};
+const stockPayload = () => {
+  const s = STOCK_STATES[cfg.stock] || STOCK_STATES.disponible;
+  return { embeds: [embed(s.color, s.title, s.text, [
+    { name: "🎮 Jeu", value: GAMES_TXT, inline: true },
+    { name: "🛒 Commander", value: ids.panel ? "<#" + ids.panel + ">" : "Ticket", inline: true },
+  ]).setTimestamp()] };
+};
+
+const TICKET_TYPES = {
+  ticket_order:   { prefix: "commande",  title: "🛒 Nouvelle commande",  desc: "Jeu : **" + GAMES_TXT + "**. Indique la **formule** souhaitée (Jour / Semaine / Mois / Lifetime) et pose tes questions — le staff te communique le prix et le moyen de paiement." },
+  ticket_support: { prefix: "support",   title: "🆘 Demande de support", desc: "Explique ton problème le plus précisément possible (jeu, erreur, capture si besoin)." },
+  ticket_resell:  { prefix: "revendeur", title: "💼 Demande revendeur",  desc: "Présente-toi (volume souhaité, jeux visés, expérience). L'Owner prend le relais." },
+};
+
+const ticketRow = claimedBy => new ActionRowBuilder().addComponents(
+  new ButtonBuilder()
+    .setCustomId("ticket_claim")
+    .setLabel(claimedBy ? "✅ Pris en charge" : "🙋 Prendre en charge")
+    .setStyle(ButtonStyle.Secondary)
+    .setDisabled(!!claimedBy),
+  new ButtonBuilder().setCustomId("ticket_close").setLabel("🔒 Fermer le ticket").setStyle(ButtonStyle.Danger),
+);
+
+const isStaff = member =>
+  !!member?.roles?.cache?.has(ids.staff) ||
+  !!member?.roles?.cache?.has(ids.owner) ||
+  !!member?.permissions?.has(P.ManageChannels);
+
+async function setBotMessage(channel, payload) {
+  const msgs = await channel.messages.fetch({ limit: 50 });
+  const mine = msgs.find(m => m.author.id === client.user.id);
+  if (!mine) return channel.send(payload);
+  await mine.edit(payload).catch(() => {});
+}
+
+const logTo = async (guild, payload) => {
+  if (!ids.logs) return;
+  const c = await guild.channels.fetch(ids.logs).catch(() => null);
+  if (c) await c.send(payload);
+};
+
+const waitGuild = async id => {
+  for (let n = 0; n < 100; n++) {
+    const g = client.guilds.cache.get(id);
+    if (g && g.roles.cache.size >= 1) return g;
+    await new Promise(r => setTimeout(r, 100));
+  }
+  throw new Error("Serveur introuvable — vérifie GUILD_ID et que le bot est bien invité.");
+};
+
+client.once(Events.ClientReady, async () => {
+  try {
+    let g = null;
+    if (process.env.GUILD_ID) {
+      g = await waitGuild(process.env.GUILD_ID);
+    } else {
+      for (let n = 0; n < 100 && !g; n++) {
+        g = client.guilds.cache.find(x => x.roles.cache.size >= 1);
+        if (!g) await new Promise(r => setTimeout(r, 100));
+      }
+      if (!g) throw new Error("Aucun serveur trouvé — invite le bot sur ton serveur puis relance.");
+    }
+
+    // nom + icône du serveur
+    if (g.name !== BRAND) await g.setName(BRAND).catch(e => console.warn("nom:", e.message));
+    const iconFile = findAsset("icon");
+    if (iconFile && !g.icon) await g.setIcon(path.join(ASSETS, iconFile)).catch(e => console.warn("icône:", e.message));
+
+    const role = async (name, color, hoist, permissions = []) =>
+      g.roles.cache.find(r => r.name === name) || await g.roles.create({ name, colors: { primaryColor: color }, hoist, permissions });
+
+    const rOwner  = await role("👑 Owner", C.gold, true, [P.Administrator]);
+    const rStaff  = await role("🛠️ Staff", C.blue, true, [P.ManageChannels, P.ManageMessages, P.KickMembers, P.BanMembers, P.ModerateMembers]);
+    const rResell = await role("💼 Revendeur", C.purple, true);
+    const rBuyer  = await role("🛒 Client", C.green, true);
+    const rMembre = await role("👤 Membre", 0x95a5a6, false);
+
+    ids = { owner: rOwner.id, staff: rStaff.id, membre: rMembre.id };
+
+    // hiérarchie : Owner > Staff > Revendeur > Client > Membre, sous le rôle du bot
+    try {
+      const top = g.members.me?.roles.highest.position ?? 0;
+      const ordered = [rOwner, rStaff, rResell, rBuyer, rMembre];
+      if (top > ordered.length) {
+        for (let k = 0; k < ordered.length; k++) {
+          const target = top - 1 - k;
+          if (ordered[k].position !== target) await ordered[k].setPosition(target).catch(() => {});
+        }
+      }
+    } catch (e) { console.warn("hiérarchie rôles:", e.message); }
+
+    const gid = g.id;
+    const readOnly = [{ id: gid, deny: [P.SendMessages] }];
+    const staffOnly = [
+      { id: gid, deny: [P.ViewChannel] },
+      { id: ids.staff, allow: [P.ViewChannel, P.SendMessages, P.ManageMessages] },
+      { id: ids.owner, allow: [P.ViewChannel, P.SendMessages] },
+    ];
+    const memberCat = [
+      { id: gid, deny: [P.ViewChannel] },
+      { id: ids.membre, allow: [P.ViewChannel] },
+      { id: ids.staff, allow: [P.ViewChannel, P.SendMessages] },
+    ];
+    const memberRO = [
+      { id: gid, deny: [P.ViewChannel] },
+      { id: ids.membre, allow: [P.ViewChannel], deny: [P.SendMessages] },
+      { id: ids.staff, allow: [P.ViewChannel, P.SendMessages] },
+    ];
+
+    const cat = async (name, ow = []) => {
+      let c = g.channels.cache.find(x => x.type === ChannelType.GuildCategory && x.name === name);
+      if (!c) c = await g.channels.create({ name, type: ChannelType.GuildCategory, permissionOverwrites: ow });
+      return c;
+    };
+
+    const ch = async ({ name, parent, ow = [], type = ChannelType.GuildText, topic, slow, userLimit }) => {
+      let c = g.channels.cache.find(x => x.name === name && x.parentId === parent.id);
+      if (!c) {
+        c = await g.channels.create({
+          name, type, parent, permissionOverwrites: ow,
+          topic: type === ChannelType.GuildText ? topic : undefined,
+          rateLimitPerUser: type === ChannelType.GuildText ? (slow || 0) : undefined,
+          userLimit: type === ChannelType.GuildVoice ? userLimit : undefined,
+        });
+      } else if (type === ChannelType.GuildText) {
+        if (topic && c.topic !== topic) await c.setTopic(topic).catch(() => {});
+        if ((slow || 0) !== c.rateLimitPerUser) await c.setRateLimitPerUser(slow || 0).catch(() => {});
+      }
+      return c;
+    };
+
+    // 📢・INFORMATIONS — visibles par tous, avant vérification
+    const info = await cat("📢・INFORMATIONS");
+    const regles = await ch({ name: "règles", parent: info, ow: readOnly, topic: "📜 Règles du serveur — à lire avant toute chose" });
+    const verif = await ch({ name: "vérification", parent: info, ow: readOnly, topic: "✅ Accepte les règles pour débloquer le serveur" });
+    const annonces = await ch({ name: "annonces", parent: info, ow: readOnly, topic: "📢 Annonces officielles et mises à jour " + BRAND });
+    const tarifs = await ch({ name: "tarifs", parent: info, ow: readOnly, topic: "💎 Formules et tarifs — détail via ticket" });
+    const faq = await ch({ name: "faq", parent: info, ow: readOnly, topic: "❓ Questions fréquentes" });
+
+    // 🛒・BOUTIQUE — membres vérifiés uniquement
+    const shop = await cat("🛒・BOUTIQUE", memberCat);
+    const catalogue = await ch({ name: "catalogue", parent: shop, ow: memberRO, topic: "🗂️ Jeux et produits disponibles" });
+    const stockCh = await ch({ name: "stock", parent: shop, ow: memberRO, topic: "🟢 Statut du stock en temps réel" });
+    const paiement = await ch({ name: "paiements", parent: shop, ow: memberRO, topic: "💳 Moyens de paiement acceptés" });
+    const ticketPanel = await ch({ name: "ouvrir-un-ticket", parent: shop, ow: memberRO, topic: "🎫 Ouvre un ticket pour commander ou contacter le staff" });
+
+    // 🎫・TICKETS — privé, chaque ticket porte ses propres overwrites
+    const ticketsCat = await cat("🎫・TICKETS", staffOnly);
+
+    // 💬・COMMUNAUTÉ — membres vérifiés
+    const commu = await cat("💬・COMMUNAUTÉ", memberCat);
+    const general = await ch({ name: "général", parent: commu, topic: "💬 Discussion libre avec la communauté", slow: 5 });
+    await ch({ name: "entraide", parent: commu, topic: "🆘 Aide entre membres et réglages" });
+    await ch({ name: "screenshots", parent: commu, topic: "📸 Partage tes plus belles actions" });
+    await ch({ name: "🔊・vocal", parent: commu, ow: [], type: ChannelType.GuildVoice, userLimit: 25 });
+
+    // ⭐・AVIS CLIENTS — membres vérifiés
+    const avisCat = await cat("⭐・AVIS CLIENTS", memberCat);
+    const avis = await ch({ name: "avis-clients", parent: avisCat, topic: "⭐ Laisse ton avis après un achat", slow: 60 });
+    const preuves = await ch({ name: "preuves", parent: avisCat, topic: "🧾 Preuves d'achat et de livraison" });
+
+    // 🛠️・STAFF — privé
+    const staffCat = await cat("🛠️・STAFF", staffOnly);
+    await ch({ name: "staff-chat", parent: staffCat, ow: staffOnly, topic: "🛠️ Discussion interne de l'équipe" });
+    const staffGuide = await ch({ name: "guide-staff", parent: staffCat, ow: staffOnly, topic: "📘 Procédures et commandes du staff" });
+    await ch({ name: "dev", parent: staffCat, ow: staffOnly, topic: "💻 Développement et tests" });
+    const logs = await ch({ name: "logs", parent: staffCat, ow: staffOnly, topic: "📋 Logs automatiques du bot" });
+
+    ids = { ...ids, annonces: annonces.id, logs: logs.id, ticketsCat: ticketsCat.id, general: general.id, panel: ticketPanel.id, stock: stockCh.id };
+    await g.setSystemChannel(logs.id).catch(() => {});
+
+    // messages des panneaux (édités au redémarrage, sans doublon)
+    await setBotMessage(annonces, withAssets(({ banner }) => [
+      embed(C.gold, "📣 Bienvenue chez " + BRAND,
+        "**" + BRAND + "** — cheats et services gaming premium.\n\n" +
+        "🎮 **Jeu disponible :** " + GAMES_TXT + "\n" +
+        "🚀 **D'autres jeux arrivent bientôt.**\n\n" +
+        "• ✅ Vérification : <#" + verif.id + ">\n" +
+        "• 📜 Règles : <#" + regles.id + ">\n" +
+        "• 💎 Tarifs : <#" + tarifs.id + ">\n" +
+        "• 🛒 Commandes : <#" + ticketPanel.id + ">").setImage(banner || null),
+    ], { banner: true }));
+
+    await setBotMessage(regles, { embeds: [embed(C.red, "📜 Règles du serveur",
+      "En restant sur **" + BRAND + "**, tu acceptes ces règles.",
+      [
+        { name: "1️⃣ Respect & comportement", value: "Respect entre tous les membres — pas d'insultes, pas de drama, pas de spam." },
+        { name: "2️⃣ Achats & commandes", value: "Toute commande passe par un ticket. Aucun remboursement une fois le produit / la clé livré(e)." },
+        { name: "3️⃣ Sécurité", value: "Ne partage jamais un fichier, une clé ou une méthode reçue du staff. Aucun scam ni arnaque." },
+        { name: "4️⃣ Publicité & revente", value: "Pas de pub ni de revente sans accord écrit de l'Owner." },
+        { name: "5️⃣ Sanctions", value: "Le staff peut mute / kick / ban / blacklist selon la gravité." },
+        { name: "6️⃣ Produits", value: "Les cheats sont vendus en l'état — lis bien la description avant achat." },
+      ])] });
+
+    await setBotMessage(verif, {
+      ...withAssets(({ thumb }) => [
+        embed(C.green, "✅ Vérification requise",
+          "Pour débloquer la boutique et la communauté :\n\n" +
+          "**1.** Lis les <#" + regles.id + ">\n" +
+          "**2.** Clique sur le bouton ci-dessous\n\n" +
+          "Tu recevras instantanément le rôle **👤 Membre**.").setThumbnail(thumb || null),
+      ], { thumb: true }),
+      components: [new ActionRowBuilder().addComponents(
+        new ButtonBuilder().setCustomId("verify_accept").setLabel("J'accepte les règles").setEmoji("✅").setStyle(ButtonStyle.Success)
+      )],
+    });
+
+    await setBotMessage(tarifs, { embeds: [embed(C.gold, "💎 Tarifs",
+      "Nos offres **" + GAMES_TXT + "** existent en **Jour / Semaine / Mois / Lifetime**.\n\n" +
+      "Fonctionnalités détaillées et grille tarifaire à jour dans <#" + ticketPanel.id + ">.\n" +
+      "Moyens de paiement : <#" + paiement.id + ">.",
+      [
+        { name: "🎮 Jeu", value: GAMES_TXT, inline: true },
+        { name: "🛒 Formules", value: "Jour · Semaine · Mois · Lifetime", inline: true },
+        { name: "⚡ Livraison", value: "Via ticket, par le staff", inline: true },
+      ])] });
+
+    await setBotMessage(faq, { embeds: [embed(C.blue, "❓ FAQ", "Les questions les plus fréquentes. Pour le reste, ouvre un ticket.", [
+      { name: "Quels jeux sont disponibles ?", value: "Actuellement : **" + GAMES_TXT + "** (PC). D'autres jeux arrivent bientôt." },
+      { name: "Comment commander ?", value: "Ouvre un ticket dans <#" + ticketPanel.id + "> → bouton 🛒 Commander." },
+      { name: "Quels moyens de paiement ?", value: "Voir <#" + paiement.id + ">." },
+      { name: "Délai de livraison ?", value: "Le staff te répond dans le ticket et livre après paiement." },
+      { name: "Remboursement ?", value: "Aucun une fois le produit / la clé livré(e)." },
+      { name: "Devenir revendeur ?", value: "Ticket → bouton 💼 Revendeur." },
+      { name: "Un cheat est détecté ?", value: "Les cheats sont vendus en l'état — consulte le <#" + catalogue.id + "> et les <#" + avis.id + ">." },
+    ])] });
+
+    await setBotMessage(catalogue, { embeds: [embed(C.blue, "🗂️ Catalogue " + BRAND,
+      "Jeux actuellement couverts par **" + BRAND + "**. Ouvre un ticket pour le détail des fonctionnalités et les prix à jour.",
+      [
+        { name: "🎮 " + GAMES_TXT, value: "Cheat disponible dès maintenant — fonctionnalités, formules et tarifs communiqués dans le ticket 🛒 Commander." },
+        { name: "🚀 Prochainement", value: "D'autres jeux sont en préparation — surveille <#" + annonces.id + ">." },
+      ])] });
+
+    await setBotMessage(stockCh, stockPayload());
+
+    await setBotMessage(paiement, { embeds: [embed(C.purple, "💳 Moyens de paiement",
+      "**PayPal** · **Crypto (BTC · ETH · USDT · LTC)** · autres sur demande.\n\n" +
+      "⚠️ Aucun remboursement une fois le produit / la clé livré(e).",
+      [
+        { name: "🔒 Sécurité", value: "Toute transaction se fait uniquement via un ticket" },
+        { name: "🧾 Preuve", value: "Conserve ta preuve de paiement jusqu'à la fin de la livraison" },
+      ])] });
+
+    await setBotMessage(ticketPanel, {
+      ...withAssets(({ banner, thumb }) => [
+        embed(C.green, "🎫 Support & Commandes",
+          "🎮 **Jeu actuel :** " + GAMES_TXT + "\n\n" +
+          "Choisis le type de ticket ci-dessous :\n" +
+          "• 🛒 **Commander** — achat d'un cheat / service\n" +
+          "• 🆘 **Support** — aide, problème, question\n" +
+          "• 💼 **Revendeur** — demande de partenariat\n\n" +
+          "Un membre du staff te répondra ici même.").setImage(banner || null).setThumbnail(thumb || null),
+      ], { banner: true, thumb: true }),
+      components: [new ActionRowBuilder().addComponents(
+        new ButtonBuilder().setCustomId("ticket_order").setLabel("Commander").setEmoji("🛒").setStyle(ButtonStyle.Success),
+        new ButtonBuilder().setCustomId("ticket_support").setLabel("Support").setEmoji("🆘").setStyle(ButtonStyle.Primary),
+        new ButtonBuilder().setCustomId("ticket_resell").setLabel("Revendeur").setEmoji("💼").setStyle(ButtonStyle.Secondary),
+      )],
+    });
+
+    await setBotMessage(avis, withAssets(({ thumb }) => [
+      embed(C.green, "⭐ Avis clients",
+        "Tu as commandé chez **" + BRAND + "** ?\nPoste ici une capture + ton retour d'expérience.\n\nLes avis sont vérifiés par le staff.").setThumbnail(thumb || null),
+    ], { thumb: true }));
+
+    await setBotMessage(preuves, { embeds: [embed(C.blue, "🧾 Preuves & livraisons",
+      "Retrouve ici les preuves d'achat et de livraison vérifiées par le staff.\nLes membres peuvent poster leurs captures.")] });
+
+    await setBotMessage(staffGuide, { embeds: [embed(C.purple, "🛠️ Guide staff", [
+      "🎮 Jeu actuel : **" + GAMES_TXT + "**",
+      "",
+      "**🙋 Prendre en charge** : t'assigne le ticket (visible par toute l'équipe).",
+      "**/ajouter @membre** : ajoute un membre au ticket courant.",
+      "**/fermer** ou bouton **🔒** : génère le transcript dans <#" + logs.id + "> puis supprime le salon.",
+      "**/annonce titre message** : publie une annonce dans <#" + annonces.id + ">.",
+      "**/stock etat** : change le statut dans <#" + stockCh.id + "> (🟢 disponible / 🔴 rupture / 🟡 maintenance).",
+      "**/stats** : tickets ouverts / fermés.",
+      "",
+      "Rappels : jamais de vente hors ticket · jamais de remboursement après livraison · attribue le rôle 🛒 Client après un achat.",
+    ].join("\n"))] });
+
+    // Commandes slash (enregistrées sur le serveur, dispo immédiatement)
+    const staffCmd = b => b.setDefaultMemberPermissions(P.ManageChannels);
+    const commands = [
+      staffCmd(new SlashCommandBuilder().setName("annonce").setDescription("Publier une annonce dans #annonces (staff)")
+        .addStringOption(o => o.setName("titre").setDescription("Titre de l'annonce").setRequired(true))
+        .addStringOption(o => o.setName("message").setDescription("Contenu de l'annonce").setRequired(true))),
+      staffCmd(new SlashCommandBuilder().setName("ajouter").setDescription("Ajouter un membre au ticket courant (staff)")
+        .addUserOption(o => o.setName("membre").setDescription("Membre à ajouter").setRequired(true))),
+      staffCmd(new SlashCommandBuilder().setName("fermer").setDescription("Fermer le ticket courant (staff)")),
+      staffCmd(new SlashCommandBuilder().setName("stock").setDescription("Changer le statut du stock (staff)")
+        .addStringOption(o => o.setName("etat").setDescription("Nouvel état du stock").setRequired(true)
+          .addChoices(
+            { name: "🟢 Disponible", value: "disponible" },
+            { name: "🔴 Rupture", value: "rupture" },
+            { name: "🟡 Maintenance", value: "maintenance" },
+          ))),
+      staffCmd(new SlashCommandBuilder().setName("stats").setDescription("Statistiques de la boutique (staff)")),
+    ].map(c => c.toJSON());
+    await client.application.commands.set(commands, g.id).catch(e => console.warn("slash:", e.message));
+
+    console.log(`✅ Serveur prêt : ${g.name} (${g.id})`);
+  } catch (err) {
+    console.error("❌", err);
+    process.exit(1);
+  }
+});
+
+async function closeTicket(channel, guild, closer) {
+  claimed.delete(channel.id);
+  try {
+    const msgs = await channel.messages.fetch({ limit: 100 });
+    const lines = [...msgs.values()].reverse().map(m => {
+      const pj = m.attachments.size ? " | PJ: " + [...m.attachments.values()].map(a => a.url).join(" ") : "";
+      return `[${new Date(m.createdTimestamp).toLocaleString("fr-FR")}] ${m.author.tag}: ${m.content || "(embed / sans texte)"}${pj}`;
+    });
+    const logCh = ids.logs && await guild.channels.fetch(ids.logs).catch(() => null);
+    if (logCh) await logCh.send({
+      embeds: [embed(C.dark, "🗃️ Ticket fermé", `Salon : **${channel.name}**\nFermé par : <@${closer.id}>\nMessages : ${msgs.size}`)],
+      files: [{ attachment: Buffer.from(lines.join("\n"), "utf8"), name: `${channel.name}.txt` }],
+    });
+  } catch (e) { console.error("transcript:", e); }
+  cfg.ticketsClosed = (cfg.ticketsClosed || 0) + 1;
+  saveCfg();
+  setTimeout(() => channel.delete().catch(() => {}), 5000);
+}
+
+client.on(Events.InteractionCreate, async i => {
+  try {
+    if (i.isButton()) return await onButton(i);
+    if (i.isChatInputCommand()) return await onCommand(i);
+  } catch (e) {
+    console.error("interaction:", e);
+    if (i.isRepliable() && !i.replied && !i.deferred)
+      i.reply({ content: "⚠️ Erreur interne, réessaie.", ephemeral: true }).catch(() => {});
+  }
+});
+
+async function onButton(i) {
+  if (!i.inGuild()) return;
+
+  if (i.customId === "verify_accept") {
+    if (i.member.roles.cache.has(ids.membre)) return i.reply({ content: "Tu es déjà vérifié ✅", ephemeral: true });
+    await i.member.roles.add(ids.membre);
+    await logTo(i.guild, { embeds: [embed(C.green, "✅ Vérification", `<@${i.user.id}> a accepté les règles.`)] });
+    const gen = await i.guild.channels.fetch(ids.general).catch(() => null);
+    if (gen) await gen.send(`👋 Bienvenue <@${i.user.id}> chez **${BRAND}** !`).catch(() => {});
+    return i.reply({ content: `✅ Accès débloqué — bienvenue chez **${BRAND}** ! Direction <#${ids.general}> et <#${ids.panel}>.`, ephemeral: true });
+  }
+
+  if (TICKET_TYPES[i.customId]) {
+    const t = TICKET_TYPES[i.customId];
+    const slug = (i.user.username.toLowerCase().replace(/[^a-z0-9]/g, "") || i.user.id.slice(-6)).slice(0, 16);
+    const existing = i.guild.channels.cache.find(c => c.parentId === ids.ticketsCat && c.name.endsWith("-" + slug));
+    if (existing) return i.reply({ content: `Tu as déjà un ticket ouvert : <#${existing.id}>`, ephemeral: true });
+
+    const ow = [
+      { id: i.guild.id, deny: [P.ViewChannel] },
+      { id: i.user.id, allow: [P.ViewChannel, P.SendMessages, P.AttachFiles, P.EmbedLinks, P.ReadMessageHistory] },
+      { id: ids.staff, allow: [P.ViewChannel, P.SendMessages, P.AttachFiles, P.EmbedLinks, P.ReadMessageHistory, P.ManageMessages] },
+      { id: ids.owner, allow: [P.ViewChannel, P.SendMessages, P.AttachFiles, P.EmbedLinks, P.ReadMessageHistory, P.ManageMessages] },
+    ];
+    const c = await i.guild.channels.create({ name: `${t.prefix}-${slug}`, type: ChannelType.GuildText, parent: ids.ticketsCat, permissionOverwrites: ow });
+    await c.send({
+      content: `<@${i.user.id}> • <@&${ids.staff}>`,
+      embeds: [embed(C.green, t.title, t.desc)],
+      components: [ticketRow(null)],
+    });
+    await logTo(i.guild, { embeds: [embed(C.blue, "🎫 Ticket ouvert", `<@${i.user.id}> → <#${c.id}> (${t.prefix})`)] });
+    return i.reply({ content: `Ticket créé : <#${c.id}>`, ephemeral: true });
+  }
+
+  if (i.customId === "ticket_claim") {
+    if (!isStaff(i.member)) return i.reply({ content: "Réservé au staff.", ephemeral: true });
+    const prev = claimed.get(i.channel.id);
+    if (prev) return i.reply({ content: `Déjà pris en charge par <@${prev}>.`, ephemeral: true });
+    claimed.set(i.channel.id, i.user.id);
+    await i.message.edit({ components: [ticketRow(i.user.id)] }).catch(() => {});
+    return i.reply({ content: `🙋 <@${i.user.id}> prend en charge ce ticket.` });
+  }
+
+  if (i.customId === "ticket_close") {
+    if (!isStaff(i.member)) return i.reply({ content: "Seul le staff peut fermer ce ticket.", ephemeral: true });
+    await i.reply({ content: `🔒 Ticket fermé par <@${i.user.id}>. Suppression dans 5 secondes.` });
+    return closeTicket(i.channel, i.guild, i.user);
+  }
+}
+
+async function onCommand(i) {
+  if (!i.inGuild()) return;
+  if (!isStaff(i.member)) return i.reply({ content: "Commande réservée au staff.", ephemeral: true });
+
+  if (i.commandName === "annonce") {
+    const ch = await i.guild.channels.fetch(ids.annonces).catch(() => null);
+    if (!ch) return i.reply({ content: "Salon annonces introuvable.", ephemeral: true });
+    await ch.send({ embeds: [embed(C.gold, "📢 " + i.options.getString("titre"), i.options.getString("message")).setTimestamp()] });
+    return i.reply({ content: "Annonce publiée ✅", ephemeral: true });
+  }
+
+  if (i.commandName === "ajouter") {
+    if (i.channel.parentId !== ids.ticketsCat) return i.reply({ content: "Utilisable uniquement dans un salon ticket.", ephemeral: true });
+    const m = i.options.getMember("membre");
+    if (!m) return i.reply({ content: "Membre introuvable.", ephemeral: true });
+    await i.channel.permissionOverwrites.edit(m.id, { ViewChannel: true, SendMessages: true, AttachFiles: true, EmbedLinks: true, ReadMessageHistory: true });
+    return i.reply({ content: `<@${m.id}> ajouté au ticket.` });
+  }
+
+  if (i.commandName === "fermer") {
+    if (i.channel.parentId !== ids.ticketsCat) return i.reply({ content: "Utilisable uniquement dans un salon ticket.", ephemeral: true });
+    await i.reply({ content: `🔒 Ticket fermé par <@${i.user.id}>. Suppression dans 5 secondes.` });
+    return closeTicket(i.channel, i.guild, i.user);
+  }
+
+  if (i.commandName === "stock") {
+    cfg.stock = i.options.getString("etat");
+    saveCfg();
+    const ch = await i.guild.channels.fetch(ids.stock).catch(() => null);
+    if (ch) await setBotMessage(ch, stockPayload());
+    return i.reply({ content: `Statut du stock mis à jour : **${cfg.stock}**`, ephemeral: true });
+  }
+
+  if (i.commandName === "stats") {
+    const open = i.guild.channels.cache.filter(c => c.parentId === ids.ticketsCat).size;
+    return i.reply({ ephemeral: true, embeds: [embed(C.blue, "📊 Statistiques " + BRAND, "Tickets et activité de la boutique.", [
+      { name: "🎫 Tickets ouverts", value: String(open), inline: true },
+      { name: "🗃️ Tickets fermés", value: String(cfg.ticketsClosed || 0), inline: true },
+      { name: "📦 Stock", value: STOCK_STATES[cfg.stock]?.title || cfg.stock, inline: true },
+    ])] });
+  }
+}
+
+process.on("unhandledRejection", e => console.error("unhandledRejection:", e));
+process.on("uncaughtException", e => console.error("uncaughtException:", e));
+
+if (!process.env.DISCORD_TOKEN) {
+  console.error("DISCORD_TOKEN manquant");
+  process.exit(1);
+}
+client.login(process.env.DISCORD_TOKEN).catch(e => {
+  console.error("Connexion Discord échouée:", e.message);
+  process.exit(1);
+});

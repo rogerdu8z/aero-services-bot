@@ -1,0 +1,6 @@
+.env
+env.txt
+node_modules/
+config.json
+bot.log
+*.zip

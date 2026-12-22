@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="600" viewBox="0 0 1600 600">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#05070f"/>
+      <stop offset="0.55" stop-color="#0a1226"/>
+      <stop offset="1" stop-color="#140a2a"/>
+    </linearGradient>
+    <radialGradient id="glowC" cx="0.16" cy="0.45" r="0.5">
+      <stop offset="0" stop-color="#22d3ee" stop-opacity="0.32"/>
+      <stop offset="1" stop-color="#22d3ee" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowV" cx="0.88" cy="0.7" r="0.5">
+      <stop offset="0" stop-color="#8b5cf6" stop-opacity="0.38"/>
+      <stop offset="1" stop-color="#8b5cf6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#67e8f9"/>
+      <stop offset="0.5" stop-color="#3b82f6"/>
+      <stop offset="1" stop-color="#a855f7"/>
+    </linearGradient>
+    <linearGradient id="shieldIn" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#121d40"/>
+      <stop offset="1" stop-color="#0a1024"/>
+    </linearGradient>
+    <linearGradient id="bolt" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fef08a"/>
+      <stop offset="0.5" stop-color="#fbbf24"/>
+      <stop offset="1" stop-color="#f59e0b"/>
+    </linearGradient>
+    <linearGradient id="wing" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#67e8f9"/>
+      <stop offset="1" stop-color="#7c3aed"/>
+    </linearGradient>
+    <linearGradient id="titleGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.55" stop-color="#e0f7ff"/>
+      <stop offset="1" stop-color="#7dd3fc"/>
+    </linearGradient>
+    <linearGradient id="streak" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#22d3ee" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#22d3ee" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="streakV" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a855f7" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#a855f7" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#22d3ee"/>
+      <stop offset="0.6" stop-color="#8b5cf6"/>
+      <stop offset="1" stop-color="#8b5cf6" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="blur8" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="8"/></filter>
+    <filter id="blur12" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="12"/></filter>
+    <filter id="blur3" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3"/></filter>
+  </defs>
+
+  <rect width="1600" height="600" fill="url(#bg)"/>
+  <rect width="1600" height="600" fill="url(#glowC)"/>
+  <rect width="1600" height="600" fill="url(#glowV)"/>
+
+  <!-- traînées néon -->
+  <g transform="rotate(24 1100 300)">
+    <rect x="880" y="-140" width="4" height="900" fill="url(#streak)"/>
+    <rect x="960" y="-140" width="10" height="900" fill="url(#streak)" opacity="0.5"/>
+    <rect x="1080" y="-140" width="3" height="900" fill="url(#streakV)"/>
+    <rect x="1160" y="-140" width="12" height="900" fill="url(#streakV)" opacity="0.45"/>
+    <rect x="1300" y="-140" width="4" height="900" fill="url(#streak)" opacity="0.7"/>
+  </g>
+  <g transform="rotate(24 300 300)" opacity="0.5">
+    <rect x="40" y="-140" width="4" height="900" fill="url(#streak)"/>
+    <rect x="-30" y="-140" width="10" height="900" fill="url(#streakV)" opacity="0.5"/>
+  </g>
+
+  <!-- trame de points -->
+  <g fill="#93c5fd" opacity="0.10">
+    <circle cx="60" cy="60" r="2"/><circle cx="120" cy="60" r="2"/><circle cx="180" cy="60" r="2"/><circle cx="240" cy="60" r="2"/><circle cx="300" cy="60" r="2"/><circle cx="360" cy="60" r="2"/><circle cx="420" cy="60" r="2"/><circle cx="480" cy="60" r="2"/><circle cx="540" cy="60" r="2"/><circle cx="600" cy="60" r="2"/><circle cx="660" cy="60" r="2"/><circle cx="720" cy="60" r="2"/><circle cx="780" cy="60" r="2"/><circle cx="840" cy="60" r="2"/><circle cx="900" cy="60" r="2"/><circle cx="960" cy="60" r="2"/><circle cx="1020" cy="60" r="2"/><circle cx="1080" cy="60" r="2"/><circle cx="1140" cy="60" r="2"/><circle cx="1200" cy="60" r="2"/><circle cx="1260" cy="60" r="2"/><circle cx="1320" cy="60" r="2"/><circle cx="1380" cy="60" r="2"/><circle cx="1440" cy="60" r="2"/><circle cx="1500" cy="60" r="2"/><circle cx="1560" cy="60" r="2"/>
+    <circle cx="60" cy="540" r="2"/><circle cx="120" cy="540" r="2"/><circle cx="180" cy="540" r="2"/><circle cx="240" cy="540" r="2"/><circle cx="300" cy="540" r="2"/><circle cx="360" cy="540" r="2"/><circle cx="420" cy="540" r="2"/><circle cx="480" cy="540" r="2"/><circle cx="540" cy="540" r="2"/><circle cx="600" cy="540" r="2"/><circle cx="660" cy="540" r="2"/><circle cx="720" cy="540" r="2"/><circle cx="780" cy="540" r="2"/><circle cx="840" cy="540" r="2"/><circle cx="900" cy="540" r="2"/><circle cx="960" cy="540" r="2"/><circle cx="1020" cy="540" r="2"/><circle cx="1080" cy="540" r="2"/><circle cx="1140" cy="540" r="2"/><circle cx="1200" cy="540" r="2"/><circle cx="1260" cy="540" r="2"/><circle cx="1320" cy="540" r="2"/><circle cx="1380" cy="540" r="2"/><circle cx="1440" cy="540" r="2"/><circle cx="1500" cy="540" r="2"/><circle cx="1560" cy="540" r="2"/>
+  </g>
+
+  <!-- emblème bouclier + ailes (gauche) -->
+  <g transform="translate(38,38) scale(0.94)">
+    <g fill="url(#wing)" opacity="0.92">
+      <path d="M150 190 C 110 158, 70 146, 36 148 C 64 172, 96 198, 140 224 Z"/>
+      <path d="M136 238 C 96 224, 54 220, 22 230 C 54 250, 92 268, 134 284 Z"/>
+      <path d="M134 294 C 100 292, 66 300, 40 318 C 72 328, 104 340, 142 346 Z"/>
+    </g>
+    <g fill="url(#wing)" opacity="0.92" transform="translate(512,0) scale(-1,1)">
+      <path d="M150 190 C 110 158, 70 146, 36 148 C 64 172, 96 198, 140 224 Z"/>
+      <path d="M136 238 C 96 224, 54 220, 22 230 C 54 250, 92 268, 134 284 Z"/>
+      <path d="M134 294 C 100 292, 66 300, 40 318 C 72 328, 104 340, 142 346 Z"/>
+    </g>
+    <path d="M256 108 C 296 138, 342 152, 388 156 L 388 268 C 388 358, 332 418, 256 454 C 180 418, 124 358, 124 268 L 124 156 C 170 152, 216 138, 256 108 Z"
+          fill="none" stroke="url(#edge)" stroke-width="12" filter="url(#blur8)" opacity="0.85"/>
+    <path d="M256 108 C 296 138, 342 152, 388 156 L 388 268 C 388 358, 332 418, 256 454 C 180 418, 124 358, 124 268 L 124 156 C 170 152, 216 138, 256 108 Z"
+          fill="url(#edge)"/>
+    <path d="M256 136 C 288 158, 326 170, 362 174 L 362 266 C 362 340, 314 392, 256 422 C 198 392, 150 340, 150 266 L 150 174 C 186 170, 224 158, 256 136 Z"
+          fill="url(#shieldIn)"/>
+    <path d="M272 172 L 198 298 L 246 298 L 220 396 L 316 256 L 264 256 Z" fill="#fbbf24" filter="url(#blur8)" opacity="0.85"/>
+    <path d="M272 172 L 198 298 L 246 298 L 220 396 L 316 256 L 264 256 Z" fill="url(#bolt)"/>
+  </g>
+
+  <!-- titre -->
+  <text x="1040" y="298" text-anchor="middle" font-family="'Segoe UI', 'Arial Black', Impact, sans-serif" font-weight="900" font-size="104" letter-spacing="5" fill="#22d3ee" opacity="0.55" filter="url(#blur12)">AERO SERVICES</text>
+  <text x="1040" y="298" text-anchor="middle" font-family="'Segoe UI', 'Arial Black', Impact, sans-serif" font-weight="900" font-size="104" letter-spacing="5" fill="url(#titleGrad)">AERO SERVICES</text>
+
+  <!-- sous-titre -->
+  <text x="1040" y="382" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-weight="700" font-size="34" letter-spacing="14" fill="#fbbf24">CHEATS &amp; SERVICES</text>
+  <rect x="600" y="370" width="140" height="2" fill="url(#accent)"/>
+  <rect x="1340" y="370" width="140" height="2" fill="url(#accent)"/>
+
+  <!-- lignes d'accent -->
+  <rect x="760" y="448" width="560" height="3" fill="url(#accent)"/>
+  <g fill="#e0f2fe">
+    <path d="M1460 96 L 1466 112 L 1482 118 L 1466 124 L 1460 140 L 1454 124 L 1438 118 L 1454 112 Z" opacity="0.85"/>
+    <path d="M120 500 L 124 510 L 134 514 L 124 518 L 120 528 L 116 518 L 106 514 L 116 510 Z" opacity="0.7"/>
+  </g>
+  <rect x="0" y="596" width="1600" height="4" fill="url(#accent)"/>
+</svg>
