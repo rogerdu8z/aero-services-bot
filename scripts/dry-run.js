@@ -68,12 +68,15 @@ const checkPayload = (label, payload) => {
   }
   const rows = payload.components || [];
   assert.ok(rows.length <= 5, label + " : lignes de composants");
+  const seenIds = new Set();
   for (const row of rows) {
     const comps = row.toJSON ? row.toJSON().components : row.components;
     assert.ok(comps.length >= 1 && comps.length <= 5, label + " : composants par ligne");
     for (const c of comps) {
       assert.ok(c.custom_id && c.custom_id.length <= 100, label + " : customId trop long " + c.custom_id);
       assert.ok(c.custom_id.startsWith("help:"), label + " : customId préfixe help:");
+      assert.ok(!seenIds.has(c.custom_id), label + " : customId dupliqué " + c.custom_id);
+      seenIds.add(c.custom_id);
     }
   }
   return json;

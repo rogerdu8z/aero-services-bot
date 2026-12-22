@@ -48,17 +48,19 @@ function selectRow(ownerId, selected) {
 
 function navRow(ownerId, catKey, page, total) {
   const home = catKey === "home";
+  const prevDisabled = home || page <= 0;
+  const nextDisabled = home || page >= total - 1;
   return new ActionRowBuilder().addComponents(
     new ButtonBuilder()
-      .setCustomId(`help:nav:${ownerId}:${catKey}:${Math.max(0, page - 1)}`)
-      .setEmoji("◀️").setStyle(ButtonStyle.Secondary).setDisabled(home || page <= 0),
+      .setCustomId(prevDisabled ? `help:noop:${ownerId}:prev` : `help:nav:${ownerId}:${catKey}:${page - 1}`)
+      .setEmoji("◀️").setStyle(ButtonStyle.Secondary).setDisabled(prevDisabled),
     new ButtonBuilder()
       .setCustomId(`help:page:${ownerId}`)
       .setLabel(home ? "Page —" : `Page ${page + 1}/${total}`)
       .setStyle(ButtonStyle.Secondary).setDisabled(true),
     new ButtonBuilder()
-      .setCustomId(`help:nav:${ownerId}:${catKey}:${Math.min(total - 1, page + 1)}`)
-      .setEmoji("▶️").setStyle(ButtonStyle.Secondary).setDisabled(home || page >= total - 1),
+      .setCustomId(nextDisabled ? `help:noop:${ownerId}:next` : `help:nav:${ownerId}:${catKey}:${page + 1}`)
+      .setEmoji("▶️").setStyle(ButtonStyle.Secondary).setDisabled(nextDisabled),
   );
 }
 
@@ -152,9 +154,9 @@ function commandPayload(reg, prefix, botUser, ownerId, cmd) {
     footer: `${ui.BRAND} • ${prefix}help ${cmd.name}`,
   });
   const row = new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setCustomId(`help:cmd:${ownerId}:${prev.name}`).setLabel("Précédent").setEmoji("◀️").setStyle(ButtonStyle.Secondary).setDisabled(single),
+    new ButtonBuilder().setCustomId(single ? `help:noop:${ownerId}:cprev` : `help:cmd:${ownerId}:${prev.name}`).setLabel("Précédent").setEmoji("◀️").setStyle(ButtonStyle.Secondary).setDisabled(single),
     new ButtonBuilder().setCustomId(`help:home:${ownerId}`).setLabel("Aide").setEmoji("🏠").setStyle(ButtonStyle.Primary),
-    new ButtonBuilder().setCustomId(`help:cmd:${ownerId}:${next.name}`).setLabel("Suivant").setEmoji("▶️").setStyle(ButtonStyle.Secondary).setDisabled(single),
+    new ButtonBuilder().setCustomId(single ? `help:noop:${ownerId}:cnext` : `help:cmd:${ownerId}:${next.name}`).setLabel("Suivant").setEmoji("▶️").setStyle(ButtonStyle.Secondary).setDisabled(single),
   );
   return { embeds: [embed], components: [row] };
 }
