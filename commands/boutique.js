@@ -143,7 +143,7 @@ module.exports = [
       ctx.cfg.stock = token;
       ctx.host.saveCfg();
       const channel = await ctx.guild.channels.fetch(ctx.ids.stock).catch(() => null);
-      if (channel) await ctx.host.setBotMessage(channel, ctx.host.stockPayload());
+      if (channel) await ctx.host.setBotMessage(channel, ctx.host.stockPayload(), ctx.host.stockOpts);
       await ctx.host.logTo(ctx.guild, { embeds: [ui.info("📦 Stock modifié", `Statut : **${states[token].title}** (par <@${ctx.author.id}>)`)] });
       return ctx.ok("Stock mis à jour", `Le panneau <#${ctx.ids.stock}> affiche maintenant **${states[token].title}**.`);
     },

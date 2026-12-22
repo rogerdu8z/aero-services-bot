@@ -92,6 +92,12 @@ const stockPayload = () => {
     { name: "🛒 Commander", value: ids.panel ? "<#" + ids.panel + ">" : "Ticket", inline: true },
   ]).setTimestamp()] };
 };
+// Retrouve le panneau stock même si son titre a changé (disponible / rupture / maintenance).
+const stockMatch = m => {
+  const e = m.embeds?.[0];
+  return !!e && (e.footer?.text || "") === BRAND && Object.values(STOCK_STATES).some(s => s.title === e.title);
+};
+const stockOpts = { title: "🟢 STOCK DISPONIBLE", match: stockMatch };
 
 const TICKET_TYPES = {
   ticket_order:   { prefix: "commande",  title: "🛒 Nouvelle commande",  desc: "Jeux : **" + GAMES_TXT + "**. Indique le jeu et la **formule** souhaitée (Jour / Semaine / Mois / Lifetime) et pose tes questions — le staff te communique le prix et le moyen de paiement." },
@@ -113,11 +119,41 @@ const isStaff = member =>
   !!member?.roles?.cache?.has(ids.owner) ||
   !!member?.permissions?.has(P.ManageChannels);
 
-async function setBotMessage(channel, payload) {
-  const msgs = await channel.messages.fetch({ limit: 50 });
-  const mine = msgs.find(m => m.author.id === client.user.id);
-  if (!mine) return channel.send(payload);
-  await mine.edit(payload).catch(() => {});
+// Édite le message panneau du bot dans un salon sans jamais toucher aux autres messages du bot
+// (annonces auto de #mises-à-jour, +say, +help, +annonce…). L'id du panneau est mémorisé dans cfg.panels (config.json) ;
+// à défaut (premier passage ou panneau supprimé), on retrouve l'ancien panneau par son titre exact + footer de marque.
+async function setBotMessage(channel, payload, opts = {}) {
+  const embJson = (() => { const e = payload?.embeds?.[0]; try { return e?.toJSON ? e.toJSON() : e; } catch { return e; } })();
+  const expectedTitle = typeof opts.title === "string" ? opts.title : embJson?.title || null;
+  const defaultMatch = m => {
+    const emb = m.embeds?.[0];
+    if (!emb) return false;
+    if (!String(emb.footer?.text || "").startsWith(BRAND)) return false;
+    return expectedTitle ? emb.title === expectedTitle : true;
+  };
+  const match = opts.match || defaultMatch;
+  if (!cfg.panels || typeof cfg.panels !== "object") cfg.panels = {};
+  const key = channel.id;
+
+  const knownId = cfg.panels[key];
+  if (knownId) {
+    const known = await channel.messages.fetch(knownId).catch(() => null);
+    if (known && known.author?.id === client.user.id) {
+      await known.edit(payload).catch(e => console.warn("panneau " + channel.name + ":", e.message));
+      return known;
+    }
+  }
+  const msgs = await channel.messages.fetch({ limit: 100 }).catch(() => null);
+  const mine = msgs ? msgs.find(m => m.author.id === client.user.id && match(m)) : null;
+  if (mine) {
+    await mine.edit(payload).catch(e => console.warn("panneau " + channel.name + ":", e.message));
+    if (cfg.panels[key] !== mine.id) { cfg.panels[key] = mine.id; saveCfg(); }
+    return mine;
+  }
+  const sent = await channel.send(payload);
+  cfg.panels[key] = sent.id;
+  saveCfg();
+  return sent;
 }
 
 const logTo = async (guild, payload) => {
@@ -391,7 +427,7 @@ client.once(Events.ClientReady, async () => {
       if (publishedCount) saveCfg();
     } catch (e) { console.error("publication mises à jour:", e); }
 
-    await setBotMessage(stockCh, stockPayload());
+    await setBotMessage(stockCh, stockPayload(), stockOpts);
 
     await setBotMessage(paiement, { embeds: [embed(C.purple, "💳 Moyens de paiement",
       "**PayPal** · **Crypto (BTC · ETH · USDT · LTC)** · autres sur demande.\n\n" +
@@ -520,6 +556,7 @@ const prefixHost = {
   isStaff,
   setBotMessage,
   stockPayload,
+  stockOpts,
   getSnipe,
   STOCK_STATES,
   GAMES,
