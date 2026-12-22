@@ -4,21 +4,21 @@
   "prefix": "+",
   "updates": {
     "minecraft": {
-      "at": 1797925853426,
+      "at": 1797929803467,
       "by": null,
-      "note": "Sortie initiale",
-      "version": "1.0.0"
+      "note": "Mises à jour automatiques",
+      "version": "1.1.0"
     },
     "sds": {
-      "at": 1797925855422,
+      "at": 1797929803944,
       "by": null,
-      "note": "Interface Aurora Glass + notifications animées",
-      "version": "2.0.0"
+      "note": "Mises à jour automatiques",
+      "version": "2.1.0"
     }
   },
   "published": {
-    "minecraft": "1.0.0",
-    "sds": "2.0.0"
+    "minecraft": "1.1.0",
+    "sds": "2.1.0"
   },
   "panels": {
     "1584743016827068527": "1584743055444025387",
