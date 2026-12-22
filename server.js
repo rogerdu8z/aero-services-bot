@@ -1,6 +1,6 @@
-// Aero Services — constructeur de serveur Discord + bot complet (vérification, tickets, transcripts, logs, stock, slash commands)
+// Aero Services — constructeur de serveur Discord + bot complet (vérification, tickets, transcripts, logs, stock, commandes +)
 // Setup : npm i
-// 1) Bot Discord : https://discord.com/developers/applications (aucun intent privilégié requis)
+// 1) Bot Discord : https://discord.com/developers/applications → Bot → Privileged Gateway Intents → « Message Content Intent » ON
 // 2) Invite-le sur ton serveur avec la permission Administrateur (scopes bot + applications.commands)
 // 3) Remplis .env (DISCORD_TOKEN, GUILD_ID) puis : node server.js   (sans GUILD_ID : premier serveur du bot)
 
@@ -8,10 +8,10 @@ const fs = require("fs");
 const path = require("path");
 const {
   Client, GatewayIntentBits, ChannelType, PermissionFlagsBits: P,
-  EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, Events,
+  EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, Events, OverwriteType,
 } = require("discord.js");
-const { buildSlashCommands } = require("./slash-commands");
-const { handleModerationCommand, handlePublicCommand, reloadModerationStore } = require("./moderation");
+const { reloadModerationStore } = require("./moderation");
+const { handlePrefixMessage, handleHelpComponent, installSnipe, getSnipe } = require("./prefix");
 const persist = require("./persist");
 
 // charge les variables d'env depuis .env ou env.txt (sans dépendance externe)
@@ -41,12 +41,16 @@ if (process.env.PORT) {
 const C = { gold: 0xf1c40f, blue: 0x3498db, purple: 0x9b59b6, green: 0x2ecc71, red: 0xe74c3c, dark: 0x2b2d31, orange: 0xe67e22 };
 
 const CFG_PATH = path.join(__dirname, "config.json");
-let cfg = { ticketsClosed: 0, stock: "disponible" };
+let cfg = { ticketsClosed: 0, stock: "disponible", prefix: "+" };
 const reloadCfg = () => { try { cfg = { ...cfg, ...JSON.parse(fs.readFileSync(CFG_PATH, "utf8")) }; } catch {} };
 reloadCfg();
 const saveCfg = () => { try { persist.save("config.json", JSON.stringify(cfg, null, 2)); } catch (e) { console.error("config:", e); } };
 
-const client = new Client({ intents: [GatewayIntentBits.Guilds] });
+// MessageContent est un intent privilégié : à activer dans le Discord Developer Portal (Bot → Message Content Intent).
+const client = new Client({
+  intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent],
+});
+installSnipe(client);
 let ids = {};               // ids rôles / salons (remplis au démarrage)
 const claimed = new Map();  // channelId ticket -> staffId qui a pris en charge
 
@@ -369,23 +373,27 @@ client.once(Events.ClientReady, async () => {
     await setBotMessage(staffGuide, { embeds: [embed(C.purple, "🛠️ Guide staff", [
       "🎮 Jeux disponibles : **" + GAMES_TXT + "**",
       "",
-      "**🙋 Prendre en charge** : t'assigne le ticket (visible par toute l'équipe).",
-      "**/ajouter @membre** : ajoute un membre au ticket courant.",
-      "**/fermer** ou bouton **🔒** : génère le transcript dans <#" + logs.id + "> puis supprime le salon.",
-      "**/annonce titre message** : publie une annonce dans <#" + annonces.id + ">.",
-      "**/stock etat** : change le statut dans <#" + stockCh.id + "> (🟢 disponible / 🔴 rupture / 🟡 maintenance).",
-      "**/stats** : tickets ouverts / fermés et stock.",
-      "**/avertir @membre raison** / **/avertissements** / **/effacer-avertissements** : historique des avertissements.",
-      "**/timeout @membre minutes** / **/untimeout** / **/kick** / **/ban** : actions de modération.",
-      "**/purge nombre** / **/lock** / **/unlock** / **/slowmode secondes** : outils de salon.",
-      "**/automod activer|desactiver** : anti-spam, invitations Discord et mentions excessives.",
+      "**Commandes à préfixe `+`** — tape **`+help`** pour le centre d'aide complet, **`+help <commande>`** pour une fiche.",
+      "",
+      "**🙋 `+claim`** ou bouton : prends en charge le ticket courant.",
+      "**`+ajouter @membre`** / **`+retirer @membre`** : gère les membres du ticket.",
+      "**`+rename nom`** : renomme le salon du ticket.",
+      "**`+fermer [raison]`** ou bouton **🔒** : transcript dans <#" + logs.id + ">, copie en MP au client, puis suppression du salon.",
+      "**`+annonce titre | message`** : publie une annonce dans <#" + annonces.id + ">.",
+      "**`+stock etat`** : change le statut dans <#" + stockCh.id + "> (🟢 disponible / 🔴 rupture / 🟡 maintenance).",
+      "**`+stats`** : tickets ouverts / fermés et stock.",
+      "**`+avertir @membre raison`** / **`+avertissements @membre`** / **`+sanctions @membre`** / **`+effacer-avertissements @membre`** : avertissements et historique.",
+      "**`+timeout @membre 1h raison`** (`+mute`, `+tempmute`) / **`+untimeout @membre`** / **`+kick`** / **`+ban`** / **`+unban`** / **`+banlist`** : actions de modération.",
+      "**`+purge 50`** (`+clear`) / **`+lock`** / **`+unlock`** / **`+hide`** / **`+unhide`** / **`+slowmode 10s`** / **`+snipe`** : outils de salon.",
+      "**`+addrole @membre rôle`** / **`+delrole @membre rôle`** / **`+nick @membre pseudo`** : rôles et pseudos.",
+      "**`+automod activer|desactiver`** : anti-spam, invitations Discord et mentions excessives.",
       "",
       "Rappels : jamais de vente hors ticket · jamais de remboursement après livraison · attribue le rôle 🛒 Client après un achat.",
     ].join("\n"))] });
 
-    // Commandes slash centralisées et validables sans connexion Discord.
-    const commands = buildSlashCommands();
-    await client.application.commands.set(commands, g.id).catch(e => console.warn("slash:", e.message));
+    // Les commandes slash sont remplacées par les commandes à préfixe (+) : on nettoie celles déjà enregistrées.
+    await client.application.commands.set([], g.id).catch(e => console.warn("reset commandes guild:", e.message));
+    await client.application.commands.set([]).catch(e => console.warn("reset commandes globales:", e.message));
 
     console.log(`✅ Serveur prêt : ${g.name} (${g.id})`);
   } catch (err) {
@@ -394,34 +402,87 @@ client.once(Events.ClientReady, async () => {
   }
 });
 
-async function closeTicket(channel, guild, closer) {
+async function closeTicket(channel, guild, closer, reason = "") {
   claimed.delete(channel.id);
+  // Retrouve le client qui a ouvert le ticket : topic ("ouvert par <@id>") sinon overwrite membre.
+  let openerId = null;
+  const topicMatch = String(channel.topic || "").match(/<@!?(\d+)>/);
+  if (topicMatch) openerId = topicMatch[1];
+  if (!openerId && channel.permissionOverwrites?.cache) {
+    const ow = channel.permissionOverwrites.cache.find(o =>
+      o.type === OverwriteType.Member &&
+      o.id !== client.user.id && o.id !== ids.staff && o.id !== ids.owner &&
+      o.allow.has(P.ViewChannel));
+    if (ow) openerId = ow.id;
+  }
+  let transcriptFile = null;
+  let messageCount = 0;
   try {
     const msgs = await channel.messages.fetch({ limit: 100 });
+    messageCount = msgs.size;
     const lines = [...msgs.values()].reverse().map(m => {
       const pj = m.attachments.size ? " | PJ: " + [...m.attachments.values()].map(a => a.url).join(" ") : "";
       return `[${new Date(m.createdTimestamp).toLocaleString("fr-FR")}] ${m.author.tag}: ${m.content || "(embed / sans texte)"}${pj}`;
     });
+    transcriptFile = { attachment: Buffer.from(lines.join("\n"), "utf8"), name: `${channel.name}.txt` };
     const logCh = ids.logs && await guild.channels.fetch(ids.logs).catch(() => null);
     if (logCh) await logCh.send({
-      embeds: [embed(C.dark, "🗃️ Ticket fermé", `Salon : **${channel.name}**\nFermé par : <@${closer.id}>\nMessages : ${msgs.size}`)],
-      files: [{ attachment: Buffer.from(lines.join("\n"), "utf8"), name: `${channel.name}.txt` }],
+      embeds: [embed(C.dark, "🗃️ Ticket fermé",
+        `Salon : **${channel.name}**\nFermé par : <@${closer.id}>` +
+        (openerId ? `\nOuvert par : <@${openerId}>` : "") +
+        `\nRaison : ${reason || "Aucune raison indiquée."}\nMessages : ${messageCount}`)],
+      files: [transcriptFile],
     });
+    // Copie du transcript en MP au client qui a ouvert le ticket (best-effort).
+    if (openerId) {
+      const opener = await client.users.fetch(openerId).catch(() => null);
+      if (opener) {
+        await opener.send({
+          content: `📄 Transcript de ton ticket **${channel.name}** sur **${guild.name}**${reason ? " — motif : " + reason : ""}.`,
+          files: [transcriptFile],
+        }).catch(() => {});
+      }
+    }
   } catch (e) { console.error("transcript:", e); }
   cfg.ticketsClosed = (cfg.ticketsClosed || 0) + 1;
   saveCfg();
   setTimeout(() => channel.delete().catch(() => {}), 5000);
 }
 
+// Contexte partagé avec les commandes à préfixe (+) — les getters suivent les réassignations d'ids/cfg.
+const prefixHost = {
+  getIds: () => ids,
+  getCfg: () => cfg,
+  saveCfg,
+  logTo,
+  closeTicket,
+  ticketRow,
+  claimed,
+  isStaff,
+  setBotMessage,
+  stockPayload,
+  getSnipe,
+  STOCK_STATES,
+  GAMES,
+};
+
 client.on(Events.InteractionCreate, async i => {
   try {
-    if (i.isButton()) return await onButton(i);
-    if (i.isChatInputCommand()) return await onCommand(i);
+    if (i.isStringSelectMenu() || i.isButton()) {
+      if (typeof i.customId === "string" && i.customId.startsWith("help:")) {
+        return await handleHelpComponent(i, prefixHost);
+      }
+      if (i.isButton()) return await onButton(i);
+    }
   } catch (e) {
     console.error("interaction:", e);
     if (i.isRepliable() && !i.replied && !i.deferred)
       i.reply({ content: "⚠️ Erreur interne, réessaie.", ephemeral: true }).catch(() => {});
   }
+});
+
+client.on(Events.MessageCreate, message => {
+  handlePrefixMessage(message, prefixHost).catch(e => console.error("prefix:", e));
 });
 
 async function onButton(i) {
@@ -448,7 +509,19 @@ async function onButton(i) {
       { id: ids.staff, allow: [P.ViewChannel, P.SendMessages, P.AttachFiles, P.EmbedLinks, P.ReadMessageHistory, P.ManageMessages] },
       { id: ids.owner, allow: [P.ViewChannel, P.SendMessages, P.AttachFiles, P.EmbedLinks, P.ReadMessageHistory, P.ManageMessages] },
     ];
-    const c = await i.guild.channels.create({ name: `${t.prefix}-${slug}`, type: ChannelType.GuildText, parent: ids.ticketsCat, permissionOverwrites: ow });
+    let c;
+    try {
+      c = await i.guild.channels.create({
+        name: `${t.prefix}-${slug}`,
+        type: ChannelType.GuildText,
+        parent: ids.ticketsCat,
+        permissionOverwrites: ow,
+        topic: `Ticket de ${i.user.tag} • ouvert par <@${i.user.id}> • ${t.prefix}`,
+      });
+    } catch (e) {
+      console.error("création ticket:", e);
+      return i.reply({ content: "❌ Impossible de créer le ticket — vérifie que le bot peut gérer les salons (permission Gérer les salons).", ephemeral: true });
+    }
     await c.send({
       content: `<@${i.user.id}> • <@&${ids.staff}>`,
       embeds: [embed(C.green, t.title, t.desc)],
@@ -474,54 +547,6 @@ async function onButton(i) {
   }
 }
 
-async function onCommand(i) {
-  if (await handlePublicCommand(i)) return;
-  if (!i.inGuild()) return;
-  if (!isStaff(i.member)) return i.reply({ content: "Commande réservée au staff.", ephemeral: true });
-  if (await handleModerationCommand(i, {
-    ids,
-    log: ({ title, description, color }) => logTo(i.guild, { embeds: [embed(color, title, description)] }),
-  })) return;
-
-  if (i.commandName === "annonce") {
-    const ch = await i.guild.channels.fetch(ids.annonces).catch(() => null);
-    if (!ch) return i.reply({ content: "Salon annonces introuvable.", ephemeral: true });
-    await ch.send({ embeds: [embed(C.gold, "📢 " + i.options.getString("titre"), i.options.getString("message")).setTimestamp()] });
-    return i.reply({ content: "Annonce publiée ✅", ephemeral: true });
-  }
-
-  if (i.commandName === "ajouter") {
-    if (i.channel.parentId !== ids.ticketsCat) return i.reply({ content: "Utilisable uniquement dans un salon ticket.", ephemeral: true });
-    const m = i.options.getMember("membre");
-    if (!m) return i.reply({ content: "Membre introuvable.", ephemeral: true });
-    await i.channel.permissionOverwrites.edit(m.id, { ViewChannel: true, SendMessages: true, AttachFiles: true, EmbedLinks: true, ReadMessageHistory: true });
-    return i.reply({ content: `<@${m.id}> ajouté au ticket.` });
-  }
-
-  if (i.commandName === "fermer") {
-    if (i.channel.parentId !== ids.ticketsCat) return i.reply({ content: "Utilisable uniquement dans un salon ticket.", ephemeral: true });
-    await i.reply({ content: `🔒 Ticket fermé par <@${i.user.id}>. Suppression dans 5 secondes.` });
-    return closeTicket(i.channel, i.guild, i.user);
-  }
-
-  if (i.commandName === "stock") {
-    cfg.stock = i.options.getString("etat");
-    saveCfg();
-    const ch = await i.guild.channels.fetch(ids.stock).catch(() => null);
-    if (ch) await setBotMessage(ch, stockPayload());
-    return i.reply({ content: `Statut du stock mis à jour : **${cfg.stock}**`, ephemeral: true });
-  }
-
-  if (i.commandName === "stats") {
-    const open = i.guild.channels.cache.filter(c => c.parentId === ids.ticketsCat).size;
-    return i.reply({ ephemeral: true, embeds: [embed(C.blue, "📊 Statistiques " + BRAND, "Tickets et activité de la boutique.", [
-      { name: "🎫 Tickets ouverts", value: String(open), inline: true },
-      { name: "🗃️ Tickets fermés", value: String(cfg.ticketsClosed || 0), inline: true },
-      { name: "📦 Stock", value: STOCK_STATES[cfg.stock]?.title || cfg.stock, inline: true },
-    ])] });
-  }
-}
-
 process.on("unhandledRejection", e => console.error("unhandledRejection:", e));
 process.on("uncaughtException", e => console.error("uncaughtException:", e));
 
@@ -531,5 +556,8 @@ if (!process.env.DISCORD_TOKEN) {
 }
 client.login(process.env.DISCORD_TOKEN).catch(e => {
   console.error("Connexion Discord échouée:", e.message);
+  if (/disallowed intents/i.test(String(e.message))) {
+    console.error("➜ Active l'intent privilégié « Message Content » : https://discord.com/developers/applications/1584739962916573246/bot → Privileged Gateway Intents → Message Content Intent → Save Changes, puis relance.");
+  }
   process.exit(1);
 });

@@ -6,9 +6,10 @@ Jeux actuels : **The Seven Deadly Sins: Origin** et **Minecraft — Aero Client*
 
 ## Setup
 
-1. Bot : https://discord.com/developers/applications (aucun intent privilégié à activer).
-2. Invite-le avec la permission **Administrateur** (OAuth2 → scopes `bot` + `applications.commands`) :
-   `https://discord.com/api/oauth2/authorize?client_id=1584739962916573246&permissions=8&scope=bot%20applications.commands`
+1. Bot : https://discord.com/developers/applications → application **AeroBot** (`1584739962916573246`) → onglet **Bot** → **Privileged Gateway Intents** → active **Message Content Intent** → **Save Changes**.
+   ⚠️ Obligatoire : les commandes à préfixe `+` lisent le contenu des messages. Sans cet intent, le bot refuse de se connecter (`Used disallowed intents`).
+2. Invite-le avec la permission **Administrateur** (OAuth2 → scope `bot`) :
+   `https://discord.com/api/oauth2/authorize?client_id=1584739962916573246&permissions=8&scope=bot`
 3. Lance (le bot lit automatiquement `.env` : `DISCORD_TOKEN`, `GUILD_ID`) :
 
 ```powershell
@@ -42,14 +43,25 @@ Chaque salon a un **topic** (description affichée en haut) ; slowmode et limite
 ## Fonctionnalités
 
 - Vérification par bouton → rôle 👤 Membre + message de bienvenue dans `#général` + log.
-- Tickets : Commander / Support / Revendeur, un ticket ouvert par membre, prise en charge, ajout de membres (`/ajouter`) et fermeture avec transcript texte dans `#logs`.
-- Boutique : messages des panneaux, état du stock (`/stock`) et statistiques (`/stats`).
-- Modération : avertissements persistants (`/avertir`, `/avertissements`, `/effacer-avertissements`), timeout (`/timeout`, `/untimeout`), kick (`/kick`), ban (`/ban`) et purge (`/purge`). Les avertissements sont stockés dans `moderation.json` (fichier local ignoré par Git).
-- Persistance sur GitHub Actions : le runner est éphémère, donc `persist.js` sauvegarde `moderation.json` et `config.json` (stock, compteurs, verrous) dans la branche **`state`** du dépôt (commit auto à chaque changement, sans relancer le workflow) et les restaure au démarrage (`hydrate`). Le workflow a `permissions: contents: write` et passe `GITHUB_TOKEN`. En local (sans `GITHUB_TOKEN`/`GITHUB_REPOSITORY`), `persist.js` se contente d'écrire les fichiers sur le disque. ⚠️ La branche `state` est publique comme le dépôt : elle contient les motifs d'avertissement et les IDs Discord.
-- Outils staff : `/lock` refuse l’envoi au rôle `@everyone` (les permissions de rôles existantes peuvent garder certains accès), `/unlock` restaure l’état précédent, `/slowmode` règle le délai et `/automod activer|desactiver` gère les protections. AutoMod utilise les règles natives de Discord pour l'anti-spam, les invitations Discord et les mentions excessives ; les alertes sont envoyées dans `#logs`.
-- Informations : `/aide`, `/serveur`, `/userinfo` et `/avatar`.
-- Commandes staff : `/annonce`, `/ajouter`, `/fermer`, `/stock`, `/stats`, ainsi que les commandes de modération. Les permissions Discord et une vérification runtime limitent l'usage au staff.
-- Pour valider les schémas de commandes sans se connecter ni modifier un serveur : `npm run dry-run`.
+- Tickets : Commander / Support / Revendeur, un ticket ouvert par membre, prise en charge (bouton ou `+claim`), ajout / retrait de membres (`+ajouter`, `+retirer`), renommage (`+rename`) et fermeture (`+fermer [raison]`) avec transcript dans `#logs` + copie en MP au client.
+- Boutique : messages des panneaux, état du stock (`+stock`), statistiques (`+stats`), annonces (`+annonce titre | message`) et `+say`.
+- Modération : avertissements persistants (`+avertir`, `+avertissements`, `+effacer-avertissements`), historique complet (`+sanctions`), timeout (`+timeout`, `+mute`, `+tempmute`, `+untimeout`), kick (`+kick`), ban (`+ban`), unban (`+unban`, `+banlist`) et purge (`+purge`/`+clear`). Les données sont stockées dans `moderation.json` (fichier local ignoré par Git, persisté sur la branche `state` en Actions).
+- Persistance sur GitHub Actions : le runner est éphémère, donc `persist.js` sauvegarde `moderation.json` et `config.json` (stock, compteurs, verrous, préfixe) dans la branche **`state`** du dépôt (commit auto à chaque changement, sans relancer le workflow) et les restaure au démarrage (`hydrate`). Le workflow a `permissions: contents: write` et passe `GITHUB_TOKEN`. En local (sans `GITHUB_TOKEN`/`GITHUB_REPOSITORY`), `persist.js` se contente d'écrire les fichiers sur le disque. ⚠️ La branche `state` est publique comme le dépôt : elle contient les motifs d'avertissement et les IDs Discord.
+- Outils staff : `+lock` refuse l’envoi au rôle `@everyone` (les permissions de rôles existantes peuvent garder certains accès), `+unlock` restaure l’état précédent, `+hide`/`+unhide`, `+slowmode`, `+snipe`, `+addrole`/`+delrole`, `+nick` et `+automod activer|desactiver` (règles natives Discord : anti-spam, invitations, mentions excessives ; alertes dans `#logs`).
+- Informations publiques : `+help` (centre d'aide paginé avec menu de catégories et boutons, style CrowBot), `+help <commande>`, `+helpall`, `+ping`, `+serveur`, `+user`, `+member`, `+avatar`, `+banner`, `+calc`.
+- Configuration : `+prefix` (Owner) change le préfixe (`+` par défaut, 1 à 3 caractères), persisté dans `config.json`.
+- Les anciennes commandes slash sont supprimées au démarrage ; les boutons (vérification, tickets, aide) restent des interactions.
+- Pour valider hors connexion le registre des commandes `+`, l'aide et les parseurs : `npm run dry-run`.
+
+## Commandes à préfixe `+`
+
+Tape **`+help`** en jeu : accueil avec menu déroulant des catégories (Modération, Tickets, Boutique, Informations, Configuration), pagination ◀ ▶, fiche par commande avec syntaxe `<obligatoire> [optionnel]`, exemples et alias. Les arguments acceptent mention, ID, pseudo ou nom (entre guillemets si plusieurs mots : `+warn "Jean Pierre" spam`).
+
+- **Modération** : `+avertir` (`+warn`), `+avertissements`, `+sanctions`, `+effacer-avertissements`, `+timeout` (`+mute`, `+tempmute`), `+untimeout` (`+unmute`), `+kick`, `+ban`, `+unban`, `+banlist`, `+purge` (`+clear`), `+snipe`, `+lock`, `+unlock`, `+hide`, `+unhide`, `+slowmode`, `+addrole`, `+delrole`, `+nick`, `+automod`.
+- **Tickets** (dans un salon ticket) : `+claim`, `+ajouter`, `+retirer`, `+rename`, `+fermer` (`+close`).
+- **Boutique** : `+annonce`, `+stock`, `+stats`, `+say`.
+- **Informations** : `+help` (`+aide`), `+helpall`, `+ping`, `+serveur`, `+user`, `+member`, `+avatar` (`+pic`), `+banner`, `+calc`.
+- **Configuration** : `+prefix` (Owner).
 ## Note
 
 Si l'attribution du rôle échoue à la vérification, place le rôle du bot au-dessus des rôles créés (Paramètres du serveur → Rôles).
