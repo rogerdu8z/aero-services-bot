@@ -10,15 +10,15 @@
       "version": "1.1.0"
     },
     "sds": {
-      "at": 1797929803944,
+      "at": 1797932158179,
       "by": null,
-      "note": "Mises à jour automatiques",
-      "version": "2.1.0"
+      "note": "ESP squelettes + launcher 100 % automatique",
+      "version": "2.2.0"
     }
   },
   "published": {
     "minecraft": "1.1.0",
-    "sds": "2.1.0"
+    "sds": "2.2.0"
   },
   "panels": {
     "1584743016827068527": "1584743055444025387",
