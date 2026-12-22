@@ -11,7 +11,8 @@ const {
   EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, Events,
 } = require("discord.js");
 const { buildSlashCommands } = require("./slash-commands");
-const { handleModerationCommand, handlePublicCommand } = require("./moderation");
+const { handleModerationCommand, handlePublicCommand, reloadModerationStore } = require("./moderation");
+const persist = require("./persist");
 
 // charge les variables d'env depuis .env ou env.txt (sans dépendance externe)
 for (const file of [".env", "env.txt"]) {
@@ -41,8 +42,9 @@ const C = { gold: 0xf1c40f, blue: 0x3498db, purple: 0x9b59b6, green: 0x2ecc71, r
 
 const CFG_PATH = path.join(__dirname, "config.json");
 let cfg = { ticketsClosed: 0, stock: "disponible" };
-try { cfg = { ...cfg, ...JSON.parse(fs.readFileSync(CFG_PATH, "utf8")) }; } catch {}
-const saveCfg = () => { try { fs.writeFileSync(CFG_PATH, JSON.stringify(cfg, null, 2)); } catch (e) { console.error("config:", e); } };
+const reloadCfg = () => { try { cfg = { ...cfg, ...JSON.parse(fs.readFileSync(CFG_PATH, "utf8")) }; } catch {} };
+reloadCfg();
+const saveCfg = () => { try { persist.save("config.json", JSON.stringify(cfg, null, 2)); } catch (e) { console.error("config:", e); } };
 
 const client = new Client({ intents: [GatewayIntentBits.Guilds] });
 let ids = {};               // ids rôles / salons (remplis au démarrage)
@@ -130,6 +132,14 @@ const waitGuild = async id => {
 
 client.once(Events.ClientReady, async () => {
   try {
+    // État persistant (avertissements, verrous, stock, compteurs) : branche "state" du dépôt GitHub.
+    // Sur GitHub Actions le runner est éphémère : on restaure l'état avant de publier les embeds.
+    if (persist.enabled) {
+      const touched = await persist.hydrate(["config.json", "moderation.json"]);
+      if (touched.includes("config.json")) { reloadCfg(); console.log("état restauré : config.json (stock=" + cfg.stock + ", tickets fermés=" + (cfg.ticketsClosed || 0) + ")"); }
+      if (touched.includes("moderation.json")) { reloadModerationStore(); console.log("état restauré : moderation.json"); }
+    }
+
     let g = null;
     if (process.env.GUILD_ID) {
       g = await waitGuild(process.env.GUILD_ID);

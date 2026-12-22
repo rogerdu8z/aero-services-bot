@@ -7,6 +7,7 @@ const {
   EmbedBuilder,
   PermissionFlagsBits: P,
 } = require("discord.js");
+const persist = require("./persist");
 
 const DB_PATH = path.join(__dirname, "moderation.json");
 const RULE_PREFIX = "Aero | ";
@@ -31,8 +32,12 @@ function loadModerationStore() {
 
 let moderationStore = loadModerationStore();
 
+function reloadModerationStore() {
+  moderationStore = loadModerationStore();
+}
+
 function saveModerationStore() {
-  fs.writeFileSync(DB_PATH, JSON.stringify(moderationStore, null, 2), "utf8");
+  persist.save("moderation.json", JSON.stringify(moderationStore, null, 2));
 }
 
 function warningsFor(guildId, userId) {
@@ -346,4 +351,4 @@ async function handleModerationCommand(interaction, context) {
   return false;
 }
 
-module.exports = { handleModerationCommand, handlePublicCommand };
+module.exports = { handleModerationCommand, handlePublicCommand, reloadModerationStore };

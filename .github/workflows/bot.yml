@@ -11,6 +11,9 @@ concurrency:
   group: aero-bot
   cancel-in-progress: true
 
+permissions:
+  contents: write   # persistance de l'état (moderation.json / config.json) dans la branche "state"
+
 jobs:
   run:
     runs-on: ubuntu-latest
@@ -25,4 +28,5 @@ jobs:
         env:
           DISCORD_TOKEN: ${{ secrets.DISCORD_TOKEN }}
           GUILD_ID: ${{ secrets.GUILD_ID }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node server.js
