@@ -1,4 +1,12 @@
 {
   "ticketsClosed": 0,
-  "stock": "disponible"
+  "stock": "disponible",
+  "prefix": "+",
+  "updates": {
+    "minecraft": {
+      "at": 1797925084831,
+      "by": "1583198979250978957",
+      "note": "patch d'un bug"
+    }
+  }
 }
