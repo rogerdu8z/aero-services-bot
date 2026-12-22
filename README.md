@@ -17,11 +17,14 @@ cd C:\Users\vatii\Desktop\Cheat\AeroService-Discord
 node server.js
 ```
 
-## Site vitrine (GitHub Pages)
+## Site vitrine (Cloudflare Pages)
 
+- **Adresse principale : https://aero-services.pages.dev/** — projet Cloudflare Pages `aero-services` (compte `bernaud8@gmail.com`, upload direct depuis `docs/` via Wrangler, branche de prod `main`). Miroir : GitHub Pages (`main` / `docs`) sur `https://rogerdu8z.github.io/aero-services-bot/`.
 - `site/` : template du site (`index.html`, `style.css`, `app.js`) + captures `shots/` — thème Aurora Glass, responsive.
-- `site.config.json` : nom, tagline, URL du site, invitation Discord, état du stock (`disponible` / `rupture` / `attente`) et bloc PayPal (`url` vide = compte et montant communiqués dans le ticket).
-- `node scripts/build-site.js` : régénère `docs/` (données lues depuis `cheats.js` + `cheats.data.json` + `site.config.json`) — à relancer après chaque mise à jour de cheat ou changement de config. `docs/` est publié par GitHub Pages (`main` / `docs`) sur `https://rogerdu8z.github.io/aero-services-bot/`.
+- `site.config.json` : nom, tagline, URL du site (`siteUrl`), invitation Discord, état du stock (`disponible` / `rupture` / `attente`) et bloc PayPal (`url` vide = compte et montant communiqués dans le ticket).
+- `node scripts/build-site.js` : régénère `docs/` (données lues depuis `cheats.js` + `cheats.data.json` + `site.config.json`) — à relancer après chaque mise à jour de cheat ou changement de config.
+- Déploiement : `git push origin main` met à jour le miroir GitHub Pages ; pour Cloudflare Pages, après le build :
+  `npx.cmd wrangler pages deploy docs --project-name=aero-services --branch=main --commit-dirty=true` (auth Wrangler déjà enregistrée sur ce PC ; ne jamais committer de token, `.wrangler`/`.env` restent hors dépôt). Vérifier ensuite `https://aero-services.pages.dev/`.
 - Paiement affiché : **PayPal entre amis & proches uniquement** ; toutes les commandes passent par un ticket Discord (invitation `discord.gg/Q948sgzNAg`).
 - Aperçu avant push : ouvrir `docs/index.html` dans Chrome (ou capture headless `--headless=new --window-size=1440,6800 --screenshot=...`).
 
