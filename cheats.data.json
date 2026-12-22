@@ -1,0 +1,91 @@
+{
+  "minecraft": {
+    "version": "1.0.0",
+    "tagline": "Le client **Aero Client** pour Minecraft, compatible **Lunar Client 1.8.9** sous Windows.\nLe launcher détecte le jeu, injecte le module et ouvre le menu des modules.",
+    "features": [
+      {
+        "name": "⚙️ Autoclicker",
+        "value": "• Cadence de **1 à 20 CPS** (min / max réglables)\n• Clics aléatoires pour un rythme naturel\n• Maintenir le clic gauche\n• Armes uniquement\n• Éviter les blocs · casser les blocs"
+      },
+      {
+        "name": "🎯 Aim Assist",
+        "value": "• Vitesse de visée réglable (5 à 180 °/s)\n• Champ de vision (5 à 120°)\n• Distance maximale jusqu'à 6 blocs\n• Cibles visibles uniquement\n• Visée verticale optionnelle\n• Actif seulement clic gauche maintenu (option)"
+      },
+      {
+        "name": "🎛️ Confort",
+        "value": "• Launcher dédié : détection de Lunar Client 1.8.9 et diagnostic de connexion\n• Raccourcis clavier / souris configurables pour chaque module\n• Thèmes et palettes de couleurs\n• Déchargement propre du module à la fermeture"
+      }
+    ],
+    "changelog": [
+      {
+        "version": "1.0.0",
+        "date": "2026-12-22",
+        "title": "Sortie initiale",
+        "changes": [
+          "**Autoclicker** : cadence de 1 à 20 CPS (min / max), clics aléatoires, maintien du clic gauche, armes uniquement, éviter / casser les blocs.",
+          "**Aim Assist** : vitesse de 5 à 180 °/s, champ de vision de 5 à 120°, distance jusqu'à 6 blocs, cibles visibles uniquement, visée verticale optionnelle.",
+          "Launcher dédié **Lunar Client 1.8.9** : détection du jeu, injection du module et diagnostic de connexion.",
+          "Raccourcis clavier / souris configurables, thèmes et palettes de couleurs, déchargement propre à la fermeture."
+        ]
+      }
+    ]
+  },
+  "sds": {
+    "version": "2.0.0",
+    "tagline": "Cheat **externe** pour **The Seven Deadly Sins: Origin** : aucune injection dans le jeu.\nLecture mémoire via le driver kernel maison **RbShield**, overlay D3D11 et menu ImGui en français.\nInterface **Aurora Glass** : launcher et menu en verre dépoli, dégradés bleu/cyan et notifications animées.",
+    "features": [
+      {
+        "name": "👁️ ESP",
+        "value": "• Monstres, objets & ressources et autres joueurs\n• Sous-catégories d'objets : coffres, livres, papillons, éclats Stella, champignons, fleurs, autres\n• Boîtes, étiquettes, distance et snaplines (désactivées par défaut)\n• Portée jusqu'à 250 m, filtres par catégorie\n• Style réglable : largeur des boîtes, épaisseur des traits, taille du texte, fond des étiquettes\n• Découpé sur la fenêtre du jeu (aucun débordement sur un second écran)"
+      },
+      {
+        "name": "⚔️ Kill Aura (PvE)",
+        "value": "• Cible uniquement les monstres, le plus proche dans un rayon de 10 m (3D)\n• Alignement caméra + clics automatiques (70 ms par défaut)\n• Réglages : rayon, dénivelé max, tolérance, intervalle de clic, pas souris, gain, échelle sensibilité, hauteur de visée\n• Touche par défaut : **F2** (maintenir) ou toujours actif\n• 100 % externe : uniquement des entrées souris, aucune écriture mémoire"
+      },
+      {
+        "name": "✨ Interface Aurora Glass",
+        "value": "• Launcher et menu en jeu entièrement redessinés : cartes en verre dépoli, dégradés bleu électrique / cyan, halos animés et icônes vectorielles\n• Notifications animées en haut à droite de l'overlay : ESP, Kill Aura et Mode maître (visibles même menu fermé)\n• Widgets modernes : interrupteurs animés, sliders à dégradé avec bulle de valeur, puces de catégories cochées, combos en verre\n• Barre de statut en direct : pilote, jeu attaché, FPS et temps de lecture\n• Bandeau d'état Kill Aura : cible, distance et erreurs de visée en temps réel"
+      },
+      {
+        "name": "🎛️ Confort & discrétion",
+        "value": "• 100 % externe : aucune injection dans le jeu\n• Lecture mémoire via le driver kernel maison **RbShield** (compatible XIGNCODE3 — charger le driver avant le jeu)\n• Overlay D3D11 click-through, menu ImGui en français (`INSERT`), mode maître `F1`\n• Launcher automatique : vérification du driver, attente du jeu, compte à rebours 5 s\n• Configuration sauvegardée automatiquement (`aeroclient_config.json`)"
+      }
+    ],
+    "changelog": [
+      {
+        "version": "2.0.0",
+        "date": "2026-12-22",
+        "title": "Interface Aurora Glass + notifications animées",
+        "changes": [
+          "**Interface Aurora Glass** : launcher et menu en jeu entièrement redessinés — cartes en verre dépoli, dégradés bleu électrique / cyan, halos animés, icônes vectorielles et nouvelle palette nuit profonde.",
+          "**Notifications animées** en haut à droite de l'overlay : activation / désactivation de l'ESP, de la Kill Aura et du Mode maître (visibles même menu fermé).",
+          "Widgets repensés : interrupteurs animés, sliders à dégradé avec bulle de valeur, puces de catégories cochées, combos en verre.",
+          "Bandeau d'état Kill Aura en direct (cible, distance, erreurs lacet/tangage, clics) et compteurs Monstres / Objets / Joueurs.",
+          "Barre de statut en direct dans le menu : pilote, jeu attaché, FPS et temps de lecture."
+        ]
+      },
+      {
+        "version": "1.1.0",
+        "date": "2026-12-22",
+        "title": "ESP découpé + Kill Aura affinée",
+        "changes": [
+          "**ESP** découpé sur la fenêtre du jeu : plus aucun débordement sur un second écran.",
+          "Scan des acteurs incrémental (~0,55 ms/frame) : plus de micro-freezes.",
+          "Nouvelles options de style ESP : largeur des boîtes, épaisseur des traits, taille du texte, fond des étiquettes.",
+          "**Kill Aura** : dénivelé max, tolérance, intervalle de clic, pas souris max/tick, gain et échelle de sensibilité réglables."
+        ]
+      },
+      {
+        "version": "1.0.0",
+        "date": "2026-12-20",
+        "title": "Sortie initiale",
+        "changes": [
+          "**ESP** : monstres, objets & ressources et joueurs avec boîtes, étiquettes, distance, snaplines optionnelles et filtres par catégorie (portée 250 m).",
+          "**Kill Aura PvE** : cible les monstres les plus proches dans un rayon de 10 m, alignement caméra et clics automatiques — 100 % en entrées souris.",
+          "100 % externe : lecture mémoire via le driver kernel maison **RbShield**, overlay D3D11 click-through et menu ImGui en français (`INSERT`, mode maître `F1`).",
+          "Launcher automatique : vérification du driver, attente du jeu et compte à rebours de 5 secondes."
+        ]
+      }
+    ]
+  }
+}
