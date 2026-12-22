@@ -2,6 +2,31 @@
 const ui = require("../ui");
 const { truncate } = require("../util");
 
+// Clients annoncés par +maj. Ajoute une entrée ici pour un nouveau client.
+const CLIENTS = [
+  {
+    key: "minecraft",
+    short: "AeroMinecraft",
+    label: "Aero Client — Minecraft",
+    emoji: "🧱",
+    aliases: ["minecraft", "mc", "aerominecraft", "aeroclientminecraft", "aero mc"],
+  },
+  {
+    key: "sds",
+    short: "AeroSDS",
+    label: "AeroClient — The Seven Deadly Sins: Origin",
+    emoji: "⚔️",
+    aliases: ["sds", "sdsorigin", "aerosds", "aeroclient", "aeroclientsds", "origin", "seven", "thesevendeadlyssinsorigin"],
+  },
+];
+
+const normClient = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
+const findClient = token => {
+  const q = normClient(token);
+  if (!q) return null;
+  return CLIENTS.find(c => normClient(c.key) === q || normClient(c.short) === q || normClient(c.label) === q || c.aliases.some(a => normClient(a) === q)) || null;
+};
+
 module.exports = [
   {
     name: "annonce",
@@ -34,6 +59,73 @@ module.exports = [
       const embed = ui.card({ color: ui.COLORS.gold, title: "📢 " + truncate(title, 240), description: message });
       await channel.send({ embeds: [embed], allowedMentions: { parse: [] } });
       return ctx.ok("Annonce publiée", `L'annonce a été envoyée dans <#${channel.id}>.`);
+    },
+  },
+  {
+    name: "mise-a-jour",
+    aliases: ["maj", "update", "miseajour", "mise"],
+    category: "boutique",
+    level: "staff",
+    usage: "<client> [détails]",
+    description: "Annoncer la mise à jour d'un client dans #mises-à-jour. Sans argument : dernière mise à jour de chaque client.",
+    examples: ["{p}maj AeroMinecraft", "{p}maj AeroSDS | Nouveau menu et ESP amélioré", "{p}mise a jour AeroMinecraft"],
+    async run(ctx) {
+      const args = ctx.args.slice();
+      // "+mise a jour AeroMinecraft ..." → retire "a jour" pour retomber sur le client.
+      if (ctx.usedName === "mise") {
+        const first = (args[0] || "").toLowerCase();
+        const second = (args[1] || "").toLowerCase();
+        if ((first === "a" || first === "à") && second === "jour") args.splice(0, 2);
+      }
+      const channel = ctx.ids.updates ? await ctx.guild.channels.fetch(ctx.ids.updates).catch(() => null) : null;
+      const updates = ctx.cfg.updates || {};
+      const clientsList = CLIENTS.map(c => `\`${c.short}\``).join(" · ");
+
+      if (!args[0]) {
+        const fields = CLIENTS.map(c => {
+          const last = updates[c.key];
+          return {
+            name: `${c.emoji} ${c.short}`,
+            value: last
+              ? `Dernière mise à jour <t:${Math.floor(last.at / 1000)}:R> par <@${last.by}>`
+              : "Aucune mise à jour enregistrée",
+            inline: true,
+          };
+        });
+        fields.push({ name: "Publier une mise à jour", value: "`" + ctx.prefix + "maj <client> [détails]`", inline: false });
+        return ctx.reply(ui.card({
+          color: ui.COLORS.accent,
+          title: "🔄 Mises à jour des clients",
+          description: `Clients disponibles : ${clientsList}${channel ? `\nSalon : <#${channel.id}>` : ""}`,
+          fields,
+          footer: ui.BRAND + " • mises à jour",
+        }), { ttl: 20 });
+      }
+
+      const client = findClient(args[0]);
+      if (!client) return ctx.fail(`Client inconnu : \`${truncate(args[0], 40)}\`.\nClients disponibles : ${clientsList}.`);
+      if (!channel) return ctx.fail("Salon #mises-à-jour introuvable — relance le bot pour qu'il crée le salon.");
+
+      const details = args.slice(1).join(" ").trim().replace(/^\|\s*/, "");
+      const now = Date.now();
+      if (!ctx.cfg.updates) ctx.cfg.updates = {};
+      ctx.cfg.updates[client.key] = { at: now, by: ctx.author.id, note: details };
+      ctx.host.saveCfg();
+
+      const embed = ui.card({
+        color: ui.COLORS.accent,
+        author: { name: ui.BRAND + " • Mise à jour client", iconURL: ctx.client.user.displayAvatarURL({ size: 64 }) },
+        title: `${client.emoji} ${client.short} vient d'être mis à jour`,
+        description: details || `Le client **${client.label}** vient d'être mis à jour.\nRelance ton launcher pour profiter de la dernière version.`,
+        fields: [
+          { name: "Client", value: `${client.emoji} ${client.label}`, inline: true },
+          { name: "Publié par", value: `<@${ctx.author.id}>`, inline: true },
+        ],
+        footer: ui.BRAND + " • mises à jour",
+      });
+      await channel.send({ embeds: [embed], allowedMentions: { parse: [] } });
+      await ctx.host.logTo(ctx.guild, { embeds: [ui.info("🔄 Mise à jour publiée", `**${client.short}** annoncé dans <#${channel.id}> (par <@${ctx.author.id}>).`)] });
+      return ctx.ok("Mise à jour publiée", `L'annonce de **${client.short}** a été envoyée dans <#${channel.id}>.`);
     },
   },
   {

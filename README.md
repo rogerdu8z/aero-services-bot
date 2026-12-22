@@ -31,7 +31,7 @@ node server.js
 ## Structure du serveur
 
 - **Rôles** : 👑 Owner (admin) · 🛠️ Staff · 💼 Revendeur · 🛒 Client · 👤 Membre
-- **📢・INFORMATIONS** (visible par tous) : `règles`, `vérification` (bouton), `annonces`, `tarifs`, `faq`
+- **📢・INFORMATIONS** (visible par tous) : `règles`, `vérification` (bouton), `annonces`, `mises-à-jour` (mises à jour des clients), `tarifs`, `faq`
 - **🛒・BOUTIQUE** (membres vérifiés) : `catalogue`, `stock` (statut live), `aero-client` (Minecraft), `paiements`, `ouvrir-un-ticket` (3 boutons : Commander / Support / Revendeur)
 - **💬・COMMUNAUTÉ** (membres vérifiés) : `général` (slowmode 5 s), `entraide`, `screenshots`, `🔊・vocal` (limite 25)
 - **⭐・AVIS CLIENTS** (membres vérifiés) : `avis-clients` (slowmode 60 s), `preuves`
@@ -44,7 +44,7 @@ Chaque salon a un **topic** (description affichée en haut) ; slowmode et limite
 
 - Vérification par bouton → rôle 👤 Membre + message de bienvenue dans `#général` + log.
 - Tickets : Commander / Support / Revendeur, un ticket ouvert par membre, prise en charge (bouton ou `+claim`), ajout / retrait de membres (`+ajouter`, `+retirer`), renommage (`+rename`) et fermeture (`+fermer [raison]`) avec transcript dans `#logs` + copie en MP au client.
-- Boutique : messages des panneaux, état du stock (`+stock`), statistiques (`+stats`), annonces (`+annonce titre | message`) et `+say`.
+- Boutique : messages des panneaux, état du stock (`+stock`), statistiques (`+stats`), annonces (`+annonce titre | message`), mises à jour des clients (`+maj AeroMinecraft [détails]` / `+mise a jour AeroMinecraft`, publiées dans `#mises-à-jour`, dernière mise à jour mémorisée par client) et `+say`.
 - Modération : avertissements persistants (`+avertir`, `+avertissements`, `+effacer-avertissements`), historique complet (`+sanctions`), timeout (`+timeout`, `+mute`, `+tempmute`, `+untimeout`), kick (`+kick`), ban (`+ban`), unban (`+unban`, `+banlist`) et purge (`+purge`/`+clear`). Les données sont stockées dans `moderation.json` (fichier local ignoré par Git, persisté sur la branche `state` en Actions).
 - Persistance sur GitHub Actions : le runner est éphémère, donc `persist.js` sauvegarde `moderation.json` et `config.json` (stock, compteurs, verrous, préfixe) dans la branche **`state`** du dépôt (commit auto à chaque changement, sans relancer le workflow) et les restaure au démarrage (`hydrate`). Le workflow a `permissions: contents: write` et passe `GITHUB_TOKEN`. En local (sans `GITHUB_TOKEN`/`GITHUB_REPOSITORY`), `persist.js` se contente d'écrire les fichiers sur le disque. ⚠️ La branche `state` est publique comme le dépôt : elle contient les motifs d'avertissement et les IDs Discord.
 - Outils staff : `+lock` refuse l’envoi au rôle `@everyone` (les permissions de rôles existantes peuvent garder certains accès), `+unlock` restaure l’état précédent, `+hide`/`+unhide`, `+slowmode`, `+snipe`, `+addrole`/`+delrole`, `+nick` et `+automod activer|desactiver` (règles natives Discord : anti-spam, invitations, mentions excessives ; alertes dans `#logs`).
@@ -59,7 +59,7 @@ Tape **`+help`** en jeu : accueil avec menu déroulant des catégories (Modérat
 
 - **Modération** : `+avertir` (`+warn`), `+avertissements`, `+sanctions`, `+effacer-avertissements`, `+timeout` (`+mute`, `+tempmute`), `+untimeout` (`+unmute`), `+kick`, `+ban`, `+unban`, `+banlist`, `+purge` (`+clear`), `+snipe`, `+lock`, `+unlock`, `+hide`, `+unhide`, `+slowmode`, `+addrole`, `+delrole`, `+nick`, `+automod`.
 - **Tickets** (dans un salon ticket) : `+claim`, `+ajouter`, `+retirer`, `+rename`, `+fermer` (`+close`).
-- **Boutique** : `+annonce`, `+stock`, `+stats`, `+say`.
+- **Boutique** : `+annonce`, `+maj` (`+mise-a-jour`, `+mise a jour`, `+update`) — clients `AeroMinecraft` / `AeroSDS`, `+stock`, `+stats`, `+say`.
 - **Informations** : `+help` (`+aide`), `+helpall`, `+ping`, `+serveur`, `+user`, `+member`, `+avatar` (`+pic`), `+banner`, `+calc`.
 - **Configuration** : `+prefix` (Owner).
 ## Note

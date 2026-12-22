@@ -11,7 +11,7 @@ const ownerId = "123456789012345678";
 
 // 1) Registre : noms uniques, catégories, niveaux, descriptions, commandes attendues.
 const required = [
-  "annonce", "stock", "stats", "say",
+  "annonce", "mise-a-jour", "stock", "stats", "say",
   "claim", "ajouter", "retirer", "rename", "fermer",
   "avertir", "avertissements", "sanctions", "effacer-avertissements", "timeout", "untimeout",
   "kick", "ban", "unban", "banlist", "purge", "snipe", "lock", "unlock", "hide", "unhide",

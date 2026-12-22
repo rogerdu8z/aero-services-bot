@@ -228,6 +228,7 @@ client.once(Events.ClientReady, async () => {
     const regles = await ch({ name: "règles", parent: info, ow: readOnly, topic: "📜 Règles du serveur — à lire avant toute chose" });
     const verif = await ch({ name: "vérification", parent: info, ow: readOnly, topic: "✅ Accepte les règles pour débloquer le serveur" });
     const annonces = await ch({ name: "annonces", parent: info, ow: readOnly, topic: "📢 Annonces officielles et mises à jour " + BRAND });
+    const majCh = await ch({ name: "mises-à-jour", parent: info, ow: readOnly, topic: "🔄 Mises à jour des clients — nouvelles versions et changelog" });
     const tarifs = await ch({ name: "tarifs", parent: info, ow: readOnly, topic: "💎 Formules et tarifs — détail via ticket" });
     const faq = await ch({ name: "faq", parent: info, ow: readOnly, topic: "❓ Questions fréquentes" });
 
@@ -261,7 +262,7 @@ client.once(Events.ClientReady, async () => {
     await ch({ name: "dev", parent: staffCat, ow: staffOnly, topic: "💻 Développement et tests" });
     const logs = await ch({ name: "logs", parent: staffCat, ow: staffOnly, topic: "📋 Logs automatiques du bot" });
 
-    ids = { ...ids, annonces: annonces.id, logs: logs.id, ticketsCat: ticketsCat.id, general: general.id, panel: ticketPanel.id, stock: stockCh.id };
+    ids = { ...ids, annonces: annonces.id, updates: majCh.id, logs: logs.id, ticketsCat: ticketsCat.id, general: general.id, panel: ticketPanel.id, stock: stockCh.id };
     await g.setSystemChannel(logs.id).catch(() => {});
 
     // messages des panneaux (édités au redémarrage, sans doublon)
@@ -273,8 +274,19 @@ client.once(Events.ClientReady, async () => {
         "• ✅ Vérification : <#" + verif.id + ">\n" +
         "• 📜 Règles : <#" + regles.id + ">\n" +
         "• 💎 Tarifs : <#" + tarifs.id + ">\n" +
+        "• 🔄 Mises à jour : <#" + majCh.id + ">\n" +
         "• 🛒 Commandes : <#" + ticketPanel.id + ">").setImage(banner || null),
     ], { banner: true }));
+
+    await setBotMessage(majCh, { embeds: [embed(C.blue, "🔄 Mises à jour des clients",
+      "Toutes les nouvelles versions des clients **" + BRAND + "** sont annoncées ici.\n\n" +
+      "• 🧱 **Aero Client — Minecraft**\n" +
+      "• ⚔️ **AeroClient — The Seven Deadly Sins: Origin**\n\n" +
+      "Le staff publie chaque mise à jour avec la commande `+maj <client> [détails]` — pense à vérifier ce salon avant de signaler un bug ou de redemander une version.",
+      [
+        { name: "🔄 Dernière mise à jour", value: "Chaque annonce indique le client concerné, la date et les nouveautés.", inline: false },
+        { name: "🛒 Commander / renouveler", value: "Ouvre un ticket dans <#" + ticketPanel.id + ">.", inline: false },
+      ])] });
 
     await setBotMessage(regles, { embeds: [embed(C.red, "📜 Règles du serveur",
       "En restant sur **" + BRAND + "**, tu acceptes ces règles.",
@@ -380,6 +392,8 @@ client.once(Events.ClientReady, async () => {
       "**`+rename nom`** : renomme le salon du ticket.",
       "**`+fermer [raison]`** ou bouton **🔒** : transcript dans <#" + logs.id + ">, copie en MP au client, puis suppression du salon.",
       "**`+annonce titre | message`** : publie une annonce dans <#" + annonces.id + ">.",
+      "**`+maj AeroMinecraft [détails]`** (ou `+mise a jour AeroMinecraft`) : annonce une mise à jour client dans <#" + majCh.id + "> (`AeroMinecraft`, `AeroSDS`).",
+      "**`+maj`** : affiche la dernière mise à jour de chaque client.",
       "**`+stock etat`** : change le statut dans <#" + stockCh.id + "> (🟢 disponible / 🔴 rupture / 🟡 maintenance).",
       "**`+stats`** : tickets ouverts / fermés et stock.",
       "**`+avertir @membre raison`** / **`+avertissements @membre`** / **`+sanctions @membre`** / **`+effacer-avertissements @membre`** : avertissements et historique.",
