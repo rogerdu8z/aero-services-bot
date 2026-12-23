@@ -13,7 +13,7 @@
       },
       {
         "name": "🎛️ Confort",
-        "value": "• Launcher dédié : détection de Lunar Client 1.8.9 et diagnostic de connexion\n• Raccourcis clavier / souris configurables pour chaque module\n• Thèmes et palettes de couleurs\n• Déchargement propre du module à la fermeture\n• Connexion « Se souvenir de moi » : reconnexion automatique tant que la licence est active"
+        "value": "• Launcher dédié : détection de Lunar Client 1.8.9 et diagnostic de connexion\n• Raccourcis clavier / souris configurables pour chaque module\n• Thèmes et palettes de couleurs\n• Déchargement propre du module à la fermeture\n• Fermeture automatique quand le jeu se ferme : le module injecté s'arrête avec Lunar Client et AeroClient quitte le processus (aucune instance en arrière-plan)\n• Connexion « Se souvenir de moi » : reconnexion automatique tant que la licence est active"
       },
       {
         "name": "🛡️ Protection & sécurité",
@@ -101,7 +101,7 @@
       },
       {
         "name": "🎛️ Confort & discrétion",
-        "value": "• 100 % externe : aucune injection dans le jeu\n• Lecture mémoire via le driver kernel maison **RbShield** (compatible XIGNCODE3 — charger le driver avant le jeu)\n• Overlay D3D11 click-through, menu ImGui en français (`INSERT`), mode maître `F1`\n• La croix du menu ferme complètement le client (le processus s'arrête), `INSERT` masque/affiche le menu\\n• Fermeture automatique quand le jeu se ferme : le client libère le pilote et le handle mémoire puis quitte le processus (aucune instance en arrière-plan)\n• Fenêtres Windows (launcher, connexion, mise à jour) normales : passables derrière les autres fenêtres et réductibles depuis la barre des tâches\n• Launcher automatique : vérification du driver, attente du jeu, compte à rebours 5 s — aucun bouton d'ouverture manuelle, l'overlay ne s'ouvre qu'une fois le jeu attaché\n• En cas d'échec du pilote : « Réessayer le pilote » et « Quitter » ; sinon un unique bouton « Quitter »\n• Configuration sauvegardée automatiquement (`aeroclient_config.json`)"
+        "value": "• 100 % externe : aucune injection dans le jeu\n• Lecture mémoire via le driver kernel maison **RbShield** (compatible XIGNCODE3 — charger le driver avant le jeu)\n• Overlay D3D11 click-through, menu ImGui en français (`INSERT`), mode maître `F1`\n• La croix du menu ferme complètement le client (le processus s'arrête), `INSERT` masque/affiche le menu\n• Fermeture automatique quand le jeu se ferme : le client libère le pilote et le handle mémoire puis quitte le processus (aucune instance en arrière-plan)\n• Fenêtres Windows (launcher, connexion, mise à jour) normales : passables derrière les autres fenêtres et réductibles depuis la barre des tâches\n• Launcher automatique : vérification du driver, attente du jeu, compte à rebours 5 s — aucun bouton d'ouverture manuelle, l'overlay ne s'ouvre qu'une fois le jeu attaché\n• En cas d'échec du pilote : « Réessayer le pilote » et « Quitter » ; sinon un unique bouton « Quitter »\n• Configuration sauvegardée automatiquement (`aeroclient_config.json`)"
       },
       {
         "name": "🛡️ Protection & sécurité",
@@ -207,7 +207,7 @@
     ]
   },
   "tof": {
-    "version": "1.0.0",
+    "version": "1.0.1",
     "tagline": "Cheat **externe user-mode** pour **Tower of Fantasy (Steam)** : aucun driver kernel, aucune injection dans le jeu.\nLecture et écriture mémoire via `OpenProcess` / `ReadProcessMemory`, overlay D3D11 transparent et menu en français.\nInterface **Aurora Glass** en structure matcha : barre de titre, 5 onglets en haut avec icônes, deux colonnes de cartes et sous-onglets.\nMises à jour automatiques intégrées : le client vérifie et installe la dernière version au lancement.",
     "features": [
       {
@@ -244,10 +244,19 @@
       },
       {
         "name": "🛡️ Protection, licence & discrétion",
-        "value": "• 100 % externe user-mode : OpenProcess / ReadProcessMemory / WriteProcessMemory, SendInput, overlay D3D11 transparent — aucun driver kernel, aucune injection, aucun hook dans le jeu\n• Protection anti-RE / anti-crack / anti-copie : anti-débogage, détection des outils d'analyse, refus des machines virtuelles, intégrité SHA-256 de `.text` au lancement et en continu, chaînes sensibles obfusquées\n• Authentification Supabase par produit (`tof`) avec compteur de licence en direct (chip dans l'en-tête du menu + bloc Compte & licence dans Réglages)\n• Vérification de session toutes les 45 s (`aero_check`) : licence expirée, révoquée ou bannie = fermeture du client, bouton « Se déconnecter »\n• La croix du menu ferme complètement le processus ; `INSERT` masque / affiche le menu, `F1` mode maître\n• Configuration sauvegardée automatiquement (`aeroclient_config.json`)"
+        "value": "• 100 % externe user-mode : OpenProcess / ReadProcessMemory / WriteProcessMemory, SendInput, overlay D3D11 transparent — aucun driver kernel, aucune injection, aucun hook dans le jeu\n• Protection anti-RE / anti-crack / anti-copie : anti-débogage, détection des outils d'analyse, refus des machines virtuelles, intégrité SHA-256 de `.text` au lancement et en continu, chaînes sensibles obfusquées\n• Authentification Supabase par produit (`tof`) avec compteur de licence en direct (chip dans l'en-tête du menu + bloc Compte & licence dans Réglages)\n• Vérification de session toutes les 45 s (`aero_check`) : licence expirée, révoquée ou bannie = fermeture du client, bouton « Se déconnecter »\n• La croix du menu ferme complètement le processus ; `INSERT` masque / affiche le menu, `F1` mode maître\n• Fermeture automatique quand le jeu se ferme : le handle mémoire est libéré et le processus AeroClient quitte complètement (aucune instance en arrière-plan)\n• Configuration sauvegardée automatiquement (`aeroclient_config.json`)"
       }
     ],
     "changelog": [
+      {
+        "version": "1.0.1",
+        "date": "2026-12-23",
+        "title": "Fermeture automatique avec le jeu",
+        "changes": [
+          "**Fermeture automatique** : dès que Tower of Fantasy se ferme (fermeture normale ou processus tué), AeroClient libère le handle mémoire puis quitte complètement — plus d'instance qui reste en arrière-plan jeu fermé.",
+          "La fermeture du jeu est détectée à chaque frame (`GetExitCodeProcess`) : arrêt propre de la surveillance de licence, des mises à jour et de l'overlay."
+        ]
+      },
       {
         "version": "1.0.0",
         "date": "2026-12-23",
