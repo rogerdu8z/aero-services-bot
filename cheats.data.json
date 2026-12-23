@@ -71,7 +71,7 @@
     ]
   },
   "sds": {
-    "version": "2.3.1",
+    "version": "2.3.2",
     "tagline": "Cheat **externe** pour **The Seven Deadly Sins: Origin** : aucune injection dans le jeu.\nLecture mémoire via le driver kernel maison **RbShield**, overlay D3D11 et menu ImGui en français.\nInterface **Aurora Glass** : launcher et menu en verre dépoli, dégradés bleu/cyan et notifications animées.\nMises à jour automatiques intégrées : le client vérifie et installe la dernière version au lancement.",
     "features": [
       {
@@ -92,7 +92,7 @@
       },
       {
         "name": "🎛️ Confort & discrétion",
-        "value": "• 100 % externe : aucune injection dans le jeu\n• Lecture mémoire via le driver kernel maison **RbShield** (compatible XIGNCODE3 — charger le driver avant le jeu)\n• Overlay D3D11 click-through, menu ImGui en français (`INSERT`), mode maître `F1`\n• Fenêtres Windows (launcher, connexion, mise à jour) normales : passables derrière les autres fenêtres et réductibles depuis la barre des tâches\n• Launcher automatique : vérification du driver, attente du jeu, compte à rebours 5 s — aucun bouton d'ouverture manuelle, l'overlay ne s'ouvre qu'une fois le jeu attaché\n• En cas d'échec du pilote : « Réessayer le pilote » et « Quitter » ; sinon un unique bouton « Quitter »\n• Configuration sauvegardée automatiquement (`aeroclient_config.json`)"
+        "value": "• 100 % externe : aucune injection dans le jeu\n• Lecture mémoire via le driver kernel maison **RbShield** (compatible XIGNCODE3 — charger le driver avant le jeu)\n• Overlay D3D11 click-through, menu ImGui en français (`INSERT`), mode maître `F1`\n• La croix du menu ferme complètement le client (le processus s'arrête), `INSERT` masque/affiche le menu\n• Fenêtres Windows (launcher, connexion, mise à jour) normales : passables derrière les autres fenêtres et réductibles depuis la barre des tâches\n• Launcher automatique : vérification du driver, attente du jeu, compte à rebours 5 s — aucun bouton d'ouverture manuelle, l'overlay ne s'ouvre qu'une fois le jeu attaché\n• En cas d'échec du pilote : « Réessayer le pilote » et « Quitter » ; sinon un unique bouton « Quitter »\n• Configuration sauvegardée automatiquement (`aeroclient_config.json`)"
       },
       {
         "name": "🛡️ Protection & sécurité",
@@ -100,6 +100,15 @@
       }
     ],
     "changelog": [
+      {
+        "version": "2.3.2",
+        "date": "2026-12-23",
+        "title": "La croix ferme vraiment le client",
+        "changes": [
+          "**Croix du menu en jeu** : cliquer sur le X ferme désormais complètement AeroClient — le processus s'arrête proprement (sauvegarde de la config, arrêt des raccourcis et de l'overlay) au lieu de laisser un overlay invisible tourner en arrière-plan.",
+          "Le menu se masque toujours avec la touche `INSERT` ; la croix du launcher et le bouton X de la fenêtre quittent aussi le processus."
+        ]
+      },
       {
         "version": "2.3.1",
         "date": "2026-12-23",
