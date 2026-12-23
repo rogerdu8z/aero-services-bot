@@ -71,7 +71,7 @@
     ]
   },
   "sds": {
-    "version": "2.3.0",
+    "version": "2.3.1",
     "tagline": "Cheat **externe** pour **The Seven Deadly Sins: Origin** : aucune injection dans le jeu.\nLecture mémoire via le driver kernel maison **RbShield**, overlay D3D11 et menu ImGui en français.\nInterface **Aurora Glass** : launcher et menu en verre dépoli, dégradés bleu/cyan et notifications animées.\nMises à jour automatiques intégrées : le client vérifie et installe la dernière version au lancement.",
     "features": [
       {
@@ -92,7 +92,7 @@
       },
       {
         "name": "🎛️ Confort & discrétion",
-        "value": "• 100 % externe : aucune injection dans le jeu\n• Lecture mémoire via le driver kernel maison **RbShield** (compatible XIGNCODE3 — charger le driver avant le jeu)\n• Overlay D3D11 click-through, menu ImGui en français (`INSERT`), mode maître `F1`\n• Launcher automatique : vérification du driver, attente du jeu, compte à rebours 5 s — aucun bouton d'ouverture manuelle, l'overlay ne s'ouvre qu'une fois le jeu attaché\n• En cas d'échec du pilote : « Réessayer le pilote » et « Quitter » ; sinon un unique bouton « Quitter »\n• Configuration sauvegardée automatiquement (`aeroclient_config.json`)"
+        "value": "• 100 % externe : aucune injection dans le jeu\n• Lecture mémoire via le driver kernel maison **RbShield** (compatible XIGNCODE3 — charger le driver avant le jeu)\n• Overlay D3D11 click-through, menu ImGui en français (`INSERT`), mode maître `F1`\n• Fenêtres Windows (launcher, connexion, mise à jour) normales : passables derrière les autres fenêtres et réductibles depuis la barre des tâches\n• Launcher automatique : vérification du driver, attente du jeu, compte à rebours 5 s — aucun bouton d'ouverture manuelle, l'overlay ne s'ouvre qu'une fois le jeu attaché\n• En cas d'échec du pilote : « Réessayer le pilote » et « Quitter » ; sinon un unique bouton « Quitter »\n• Configuration sauvegardée automatiquement (`aeroclient_config.json`)"
       },
       {
         "name": "🛡️ Protection & sécurité",
@@ -100,6 +100,15 @@
       }
     ],
     "changelog": [
+      {
+        "version": "2.3.1",
+        "date": "2026-12-23",
+        "title": "Fenêtres Windows libérées du premier plan",
+        "changes": [
+          "**Fenêtres Windows** : le launcher, l'écran de connexion et la page de mise à jour ne sont plus forcés au premier plan — ils peuvent être passés derrière Discord ou toute autre fenêtre et réduits depuis la barre des tâches.",
+          "L'overlay en jeu reste au-dessus du jeu comme avant. Version affichée : **AeroClient v2.3**."
+        ]
+      },
       {
         "version": "2.3.0",
         "date": "2026-12-23",
