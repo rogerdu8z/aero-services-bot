@@ -1,6 +1,6 @@
 {
   "minecraft": {
-    "version": "1.1.0",
+    "version": "1.2.0",
     "tagline": "Le client **Aero Client** pour Minecraft, compatible **Lunar Client 1.8.9** sous Windows.\nLe launcher détecte le jeu, injecte le module et ouvre le menu des modules.\nMises à jour automatiques intégrées : le client vérifie et installe la dernière version au lancement.",
     "features": [
       {
@@ -13,7 +13,11 @@
       },
       {
         "name": "🎛️ Confort",
-        "value": "• Launcher dédié : détection de Lunar Client 1.8.9 et diagnostic de connexion\n• Raccourcis clavier / souris configurables pour chaque module\n• Thèmes et palettes de couleurs\n• Déchargement propre du module à la fermeture"
+        "value": "• Launcher dédié : détection de Lunar Client 1.8.9 et diagnostic de connexion\n• Raccourcis clavier / souris configurables pour chaque module\n• Thèmes et palettes de couleurs\n• Déchargement propre du module à la fermeture\n• Connexion « Se souvenir de moi » : reconnexion automatique tant que la licence est active"
+      },
+      {
+        "name": "🛡️ Protection & sécurité",
+        "value": "• Protection anti-analyse : anti-débogage, détection des outils d'ingénierie inverse et des machines virtuelles\n• Vérification d'intégrité du client à chaque lancement et en continu (surveillance en arrière-plan)\n• Chaînes sensibles obfusquées et configuration embarquée dans l'exécutable"
       },
       {
         "name": "🔄 Mises à jour automatiques",
@@ -21,6 +25,17 @@
       }
     ],
     "changelog": [
+      {
+        "version": "1.2.0",
+        "date": "2026-12-23",
+        "title": "Protection anti-RE, exe 100 % autonome et remember me",
+        "changes": [
+          "**Protection anti-RE / anti-crack / anti-copie** : anti-débogage, détection des outils d'analyse (x64dbg, Cheat Engine, IDA, Process Hacker...), refus des machines virtuelles, vérification d'intégrité SHA-256 du code à chaque lancement et en continu, chaînes sensibles obfusquées.",
+          "**Exécutable 100 % autonome** : module d'injection et configuration Supabase embarqués — aucun fichier annexe à installer, un seul AeroClient-Minecraft.exe.",
+          "**Se souvenir de moi** : la session est conservée et la reconnexion est automatique tant que la licence est valide (option décochable sur l'écran de connexion).",
+          "Messages d'authentification plus clairs (licence d'un autre produit, compte sans licence, identifiants invalides). Version affichée : **AeroClient v1.2**."
+        ]
+      },
       {
         "version": "1.1.0",
         "date": "2026-12-22",
@@ -46,7 +61,7 @@
     ]
   },
   "sds": {
-    "version": "2.2.0",
+    "version": "2.3.0",
     "tagline": "Cheat **externe** pour **The Seven Deadly Sins: Origin** : aucune injection dans le jeu.\nLecture mémoire via le driver kernel maison **RbShield**, overlay D3D11 et menu ImGui en français.\nInterface **Aurora Glass** : launcher et menu en verre dépoli, dégradés bleu/cyan et notifications animées.\nMises à jour automatiques intégrées : le client vérifie et installe la dernière version au lancement.",
     "features": [
       {
@@ -68,9 +83,24 @@
       {
         "name": "🎛️ Confort & discrétion",
         "value": "• 100 % externe : aucune injection dans le jeu\n• Lecture mémoire via le driver kernel maison **RbShield** (compatible XIGNCODE3 — charger le driver avant le jeu)\n• Overlay D3D11 click-through, menu ImGui en français (`INSERT`), mode maître `F1`\n• Launcher automatique : vérification du driver, attente du jeu, compte à rebours 5 s — aucun bouton d'ouverture manuelle, l'overlay ne s'ouvre qu'une fois le jeu attaché\n• En cas d'échec du pilote : « Réessayer le pilote » et « Quitter » ; sinon un unique bouton « Quitter »\n• Configuration sauvegardée automatiquement (`aeroclient_config.json`)"
+      },
+      {
+        "name": "🛡️ Protection & sécurité",
+        "value": "• Protection anti-analyse : anti-débogage, détection des outils d'ingénierie inverse et des machines virtuelles\n• Vérification d'intégrité du client à chaque lancement et en continu (surveillance en arrière-plan)\n• Chaînes sensibles obfusquées et configuration embarquée dans l'exécutable\n• Connexion « Se souvenir de moi » : reconnexion automatique tant que la licence est active"
       }
     ],
     "changelog": [
+      {
+        "version": "2.3.0",
+        "date": "2026-12-23",
+        "title": "Protection anti-RE, exe 100 % autonome et remember me",
+        "changes": [
+          "**Protection anti-RE / anti-crack / anti-copie** : anti-débogage, détection des outils d'analyse (x64dbg, Cheat Engine, IDA, Process Hacker...), refus des machines virtuelles, vérification d'intégrité SHA-256 du code à chaque lancement et en continu, chaînes sensibles obfusquées.",
+          "**Exécutable 100 % autonome** : configuration Supabase et outils d'élévation du pilote embarqués — aucun fichier annexe à installer, un seul AeroClient-SDS.exe.",
+          "**Se souvenir de moi** : la session est conservée et la reconnexion est automatique tant que la licence est valide (option décochable sur l'écran de connexion).",
+          "Messages d'authentification plus clairs (licence d'un autre produit, compte sans licence, identifiants invalides) et chargement du pilote fiabilisé. Version affichée : **AeroClient v2.3**."
+        ]
+      },
       {
         "version": "2.2.0",
         "date": "2026-12-22",
