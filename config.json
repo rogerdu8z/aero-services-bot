@@ -4,10 +4,10 @@
   "prefix": "+",
   "updates": {
     "minecraft": {
-      "at": 1797984701632,
+      "at": 1797984996885,
       "by": null,
-      "note": "Protection anti-RE, maj dans le client et exe autonome",
-      "version": "1.2.0"
+      "note": "Redémarrage immédiat après mise à jour",
+      "version": "1.2.1"
     },
     "sds": {
       "at": 1797984702215,
@@ -17,7 +17,7 @@
     }
   },
   "published": {
-    "minecraft": "1.2.0",
+    "minecraft": "1.2.1",
     "sds": "2.3.0"
   },
   "panels": {
