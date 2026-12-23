@@ -21,16 +21,17 @@
       },
       {
         "name": "🔄 Mises à jour automatiques",
-        "value": "• Vérification automatique de la dernière version à chaque lancement\n• Téléchargement en arrière-plan et redémarrage à chaud, sans réinstallation\n• L'exécutable est remplacé tout seul (empreinte SHA-256 vérifiée), le module d'injection embarqué est inclus\n• La configuration `%LOCALAPPDATA%\\Aero\\configuration.ini` et les réglages sont conservés\n• Statut de la mise à jour affiché dans le launcher : version disponible et progression"
+        "value": "• Vérification automatique de la dernière version à chaque lancement\n• Téléchargement en arrière-plan et redémarrage à chaud, sans réinstallation\n• L'exécutable est remplacé tout seul (empreinte SHA-256 vérifiée), le module d'injection embarqué est inclus\n• La configuration `%LOCALAPPDATA%\\Aero\\configuration.ini` et les réglages sont conservés\n• Écran « Nouvelle mise à jour disponible » : **Redémarrer maintenant**, **Plus tard** ou **Réessayer**\n• Statut de la mise à jour affiché dans le launcher : version disponible et progression"
       }
     ],
     "changelog": [
       {
         "version": "1.2.0",
         "date": "2026-12-23",
-        "title": "Protection anti-RE, exe 100 % autonome et remember me",
+        "title": "Protection anti-RE, maj dans le client et exe autonome",
         "changes": [
           "**Protection anti-RE / anti-crack / anti-copie** : anti-débogage, détection des outils d'analyse (x64dbg, Cheat Engine, IDA, Process Hacker...), refus des machines virtuelles, vérification d'intégrité SHA-256 du code à chaque lancement et en continu, chaînes sensibles obfusquées.",
+          "**Mises à jour dans le client** : écran « Nouvelle mise à jour disponible » — téléchargement en arrière-plan, boutons Redémarrer maintenant / Plus tard / Réessayer, l'exécutable est remplacé et relancé automatiquement.",
           "**Exécutable 100 % autonome** : module d'injection et configuration Supabase embarqués — aucun fichier annexe à installer, un seul AeroClient-Minecraft.exe.",
           "**Se souvenir de moi** : la session est conservée et la reconnexion est automatique tant que la licence est valide (option décochable sur l'écran de connexion).",
           "Messages d'authentification plus clairs (licence d'un autre produit, compte sans licence, identifiants invalides). Version affichée : **AeroClient v1.2**."
@@ -78,7 +79,7 @@
       },
       {
         "name": "🔄 Mises à jour automatiques",
-        "value": "• Vérification automatique de la dernière version à chaque lancement\n• Téléchargement en arrière-plan et redémarrage à chaud, sans réinstallation\n• L'exécutable est remplacé tout seul (empreinte SHA-256 vérifiée), la configuration et les réglages sont conservés\n• Statut de la mise à jour affiché dans le launcher : version disponible et progression\n• Publication des mises à jour via GitHub (dépôt privé + canal de release sécurisé)"
+        "value": "• Vérification automatique de la dernière version à chaque lancement\n• Téléchargement en arrière-plan et redémarrage à chaud, sans réinstallation\n• L'exécutable est remplacé tout seul (empreinte SHA-256 vérifiée), la configuration et les réglages sont conservés\n• Écran « Nouvelle mise à jour disponible » dans le launcher et l'overlay : **Redémarrer maintenant**, **Plus tard** ou **Réessayer**\n• Statut de la mise à jour affiché dans le launcher : version disponible et progression\n• Publication des mises à jour via GitHub (dépôt privé + canal de release sécurisé)"
       },
       {
         "name": "🎛️ Confort & discrétion",
@@ -93,9 +94,10 @@
       {
         "version": "2.3.0",
         "date": "2026-12-23",
-        "title": "Protection anti-RE, exe 100 % autonome et remember me",
+        "title": "Protection anti-RE, maj dans le client et exe autonome",
         "changes": [
           "**Protection anti-RE / anti-crack / anti-copie** : anti-débogage, détection des outils d'analyse (x64dbg, Cheat Engine, IDA, Process Hacker...), refus des machines virtuelles, vérification d'intégrité SHA-256 du code à chaque lancement et en continu, chaînes sensibles obfusquées.",
+          "**Mises à jour dans le client** : nouvel écran « Nouvelle mise à jour disponible » dans le launcher et modale dans l'overlay — téléchargement en arrière-plan, boutons Redémarrer maintenant / Plus tard / Réessayer, l'exécutable est remplacé et relancé automatiquement.",
           "**Exécutable 100 % autonome** : configuration Supabase et outils d'élévation du pilote embarqués — aucun fichier annexe à installer, un seul AeroClient-SDS.exe.",
           "**Se souvenir de moi** : la session est conservée et la reconnexion est automatique tant que la licence est valide (option décochable sur l'écran de connexion).",
           "Messages d'authentification plus clairs (licence d'un autre produit, compte sans licence, identifiants invalides) et chargement du pilote fiabilisé. Version affichée : **AeroClient v2.3**."
