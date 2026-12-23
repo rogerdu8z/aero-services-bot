@@ -10,15 +10,15 @@
       "version": "1.2.1"
     },
     "sds": {
-      "at": 1797985901863,
+      "at": 1797989482824,
       "by": null,
-      "note": "Fenêtres Windows libérées du premier plan",
-      "version": "2.3.1"
+      "note": "La croix ferme vraiment le client",
+      "version": "2.3.2"
     }
   },
   "published": {
     "minecraft": "1.2.1",
-    "sds": "2.3.1"
+    "sds": "2.3.2"
   },
   "panels": {
     "1584743016827068527": "1584743055444025387",
