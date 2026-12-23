@@ -154,7 +154,7 @@ window.AERO_SITE = {
       "label": "AeroClient — Tower of Fantasy",
       "game": "Tower of Fantasy (Steam)",
       "tagline": "Cheat **externe user-mode** pour **Tower of Fantasy (Steam)** : aucun driver kernel, aucune injection dans le jeu.\nLecture et écriture mémoire via `OpenProcess` / `ReadProcessMemory`, overlay D3D11 transparent et menu en français.\nInterface **Aurora Glass** en structure matcha : barre de titre, 5 onglets en haut avec icônes, deux colonnes de cartes et sous-onglets.\nMises à jour automatiques intégrées : le client vérifie et installe la dernière version au lancement.",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "prices": [
         {
           "unit": "1 jour",
@@ -212,12 +212,12 @@ window.AERO_SITE = {
         },
         {
           "name": "🛡️ Protection, licence & discrétion",
-          "value": "• 100 % externe user-mode : OpenProcess / ReadProcessMemory / WriteProcessMemory, SendInput, overlay D3D11 transparent — aucun driver kernel, aucune injection, aucun hook dans le jeu\n• Protection anti-RE / anti-crack / anti-copie : anti-débogage, détection des outils d'analyse, refus des machines virtuelles, intégrité SHA-256 de `.text` au lancement et en continu, chaînes sensibles obfusquées\n• Authentification Supabase par produit (`tof`) avec compteur de licence en direct (chip dans l'en-tête du menu + bloc Compte & licence dans Réglages)\n• Vérification de session toutes les 45 s (`aero_check`) : licence expirée, révoquée ou bannie = fermeture du client, bouton « Se déconnecter »\n• La croix du menu ferme complètement le processus ; `INSERT` masque / affiche le menu, `F1` mode maître\n• Fermeture automatique quand le jeu se ferme : le handle mémoire est libéré et le processus AeroClient quitte complètement (aucune instance en arrière-plan)\n• Configuration sauvegardée automatiquement (`aeroclient_config.json`)"
+          "value": "• 100 % externe user-mode : OpenProcess / ReadProcessMemory / WriteProcessMemory, SendInput, overlay D3D11 — aucun driver kernel, aucune injection ni hook\n• Protection anti-RE / anti-crack / anti-copie : anti-débogage, détection des outils d'analyse, refus des machines virtuelles, intégrité SHA-256 de `.text` au lancement et en continu, chaînes sensibles obfusquées\n• Authentification Supabase par produit (`tof`) avec compteur de licence en direct (chip en-tête + bloc Compte & licence dans Réglages)\n• Vérification de session toutes les 45 s (`aero_check`) : licence expirée, révoquée ou bannie = fermeture du client, bouton « Se déconnecter »\n• La croix du menu ferme complètement le processus ; `INSERT` masque / affiche le menu, `F1` mode maître\n• Fermeture automatique quand le jeu se ferme : handle mémoire libéré et processus AeroClient quitté (aucune instance en arrière-plan)\n• Version complète affichée dans le launcher et l'interface (`v1.0.2`)\n• Configuration sauvegardée (`aeroclient_config.json`)"
         }
       ],
       "latest": {
-        "version": "1.0.1",
-        "title": "Fermeture automatique avec le jeu",
+        "version": "1.0.2",
+        "title": "Version complète affichée partout",
         "date": "2026-12-23"
       },
       "shots": [
