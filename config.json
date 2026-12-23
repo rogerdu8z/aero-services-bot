@@ -4,21 +4,21 @@
   "prefix": "+",
   "updates": {
     "minecraft": {
-      "at": 1797929803467,
+      "at": 1797984701632,
       "by": null,
-      "note": "Mises à jour automatiques",
-      "version": "1.1.0"
+      "note": "Protection anti-RE, maj dans le client et exe autonome",
+      "version": "1.2.0"
     },
     "sds": {
-      "at": 1797932158179,
+      "at": 1797984702215,
       "by": null,
-      "note": "ESP squelettes + launcher 100 % automatique",
-      "version": "2.2.0"
+      "note": "Protection anti-RE, maj dans le client et exe autonome",
+      "version": "2.3.0"
     }
   },
   "published": {
-    "minecraft": "1.1.0",
-    "sds": "2.2.0"
+    "minecraft": "1.2.0",
+    "sds": "2.3.0"
   },
   "panels": {
     "1584743016827068527": "1584743055444025387",
