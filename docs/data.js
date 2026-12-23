@@ -26,7 +26,7 @@ window.AERO_SITE = {
       "label": "Aero Client — Minecraft",
       "game": "Minecraft 1.8.9 · Lunar Client",
       "tagline": "Le client **Aero Client** pour Minecraft, compatible **Lunar Client 1.8.9** sous Windows.\nLe launcher détecte le jeu, injecte le module et ouvre le menu des modules.\nMises à jour automatiques intégrées : le client vérifie et installe la dernière version au lancement.",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "prices": [
         {
           "unit": "1 jour",
@@ -60,17 +60,21 @@ window.AERO_SITE = {
         },
         {
           "name": "🎛️ Confort",
-          "value": "• Launcher dédié : détection de Lunar Client 1.8.9 et diagnostic de connexion\n• Raccourcis clavier / souris configurables pour chaque module\n• Thèmes et palettes de couleurs\n• Déchargement propre du module à la fermeture"
+          "value": "• Launcher dédié : détection de Lunar Client 1.8.9 et diagnostic de connexion\n• Raccourcis clavier / souris configurables pour chaque module\n• Thèmes et palettes de couleurs\n• Déchargement propre du module à la fermeture\n• Connexion « Se souvenir de moi » : reconnexion automatique tant que la licence est active"
+        },
+        {
+          "name": "🛡️ Protection & sécurité",
+          "value": "• Protection anti-analyse : anti-débogage, détection des outils d'ingénierie inverse et des machines virtuelles\n• Vérification d'intégrité du client à chaque lancement et en continu (surveillance en arrière-plan)\n• Chaînes sensibles obfusquées et configuration embarquée dans l'exécutable"
         },
         {
           "name": "🔄 Mises à jour automatiques",
-          "value": "• Vérification automatique de la dernière version à chaque lancement\n• Téléchargement en arrière-plan et redémarrage à chaud, sans réinstallation\n• L'exécutable est remplacé tout seul (empreinte SHA-256 vérifiée), le module d'injection embarqué est inclus\n• La configuration `%LOCALAPPDATA%\\Aero\\configuration.ini` et les réglages sont conservés\n• Statut de la mise à jour affiché dans le launcher : version disponible et progression"
+          "value": "• Vérification automatique de la dernière version à chaque lancement\n• Téléchargement en arrière-plan et redémarrage à chaud, sans réinstallation\n• L'exécutable est remplacé tout seul (empreinte SHA-256 vérifiée), le module d'injection embarqué est inclus\n• La configuration `%LOCALAPPDATA%\\Aero\\configuration.ini` et les réglages sont conservés\n• Écran « Nouvelle mise à jour disponible » : **Redémarrer maintenant**, **Plus tard** ou **Réessayer**\n• Statut de la mise à jour affiché dans le launcher : version disponible et progression"
         }
       ],
       "latest": {
-        "version": "1.1.0",
-        "title": "Mises à jour automatiques",
-        "date": "2026-12-22"
+        "version": "1.2.0",
+        "title": "Protection anti-RE, maj dans le client et exe autonome",
+        "date": "2026-12-23"
       },
       "shots": []
     },
@@ -82,7 +86,7 @@ window.AERO_SITE = {
       "label": "AeroClient — The Seven Deadly Sins: Origin",
       "game": "The Seven Deadly Sins: Origin",
       "tagline": "Cheat **externe** pour **The Seven Deadly Sins: Origin** : aucune injection dans le jeu.\nLecture mémoire via le driver kernel maison **RbShield**, overlay D3D11 et menu ImGui en français.\nInterface **Aurora Glass** : launcher et menu en verre dépoli, dégradés bleu/cyan et notifications animées.\nMises à jour automatiques intégrées : le client vérifie et installe la dernière version au lancement.",
-      "version": "2.2.0",
+      "version": "2.3.0",
       "prices": [
         {
           "unit": "1 jour",
@@ -120,17 +124,21 @@ window.AERO_SITE = {
         },
         {
           "name": "🔄 Mises à jour automatiques",
-          "value": "• Vérification automatique de la dernière version à chaque lancement\n• Téléchargement en arrière-plan et redémarrage à chaud, sans réinstallation\n• L'exécutable est remplacé tout seul (empreinte SHA-256 vérifiée), la configuration et les réglages sont conservés\n• Statut de la mise à jour affiché dans le launcher : version disponible et progression\n• Publication des mises à jour via GitHub (dépôt privé + canal de release sécurisé)"
+          "value": "• Vérification automatique de la dernière version à chaque lancement\n• Téléchargement en arrière-plan et redémarrage à chaud, sans réinstallation\n• L'exécutable est remplacé tout seul (empreinte SHA-256 vérifiée), la configuration et les réglages sont conservés\n• Écran « Nouvelle mise à jour disponible » dans le launcher et l'overlay : **Redémarrer maintenant**, **Plus tard** ou **Réessayer**\n• Statut de la mise à jour affiché dans le launcher : version disponible et progression\n• Publication des mises à jour via GitHub (dépôt privé + canal de release sécurisé)"
         },
         {
           "name": "🎛️ Confort & discrétion",
           "value": "• 100 % externe : aucune injection dans le jeu\n• Lecture mémoire via le driver kernel maison **RbShield** (compatible XIGNCODE3 — charger le driver avant le jeu)\n• Overlay D3D11 click-through, menu ImGui en français (`INSERT`), mode maître `F1`\n• Launcher automatique : vérification du driver, attente du jeu, compte à rebours 5 s — aucun bouton d'ouverture manuelle, l'overlay ne s'ouvre qu'une fois le jeu attaché\n• En cas d'échec du pilote : « Réessayer le pilote » et « Quitter » ; sinon un unique bouton « Quitter »\n• Configuration sauvegardée automatiquement (`aeroclient_config.json`)"
+        },
+        {
+          "name": "🛡️ Protection & sécurité",
+          "value": "• Protection anti-analyse : anti-débogage, détection des outils d'ingénierie inverse et des machines virtuelles\n• Vérification d'intégrité du client à chaque lancement et en continu (surveillance en arrière-plan)\n• Chaînes sensibles obfusquées et configuration embarquée dans l'exécutable\n• Connexion « Se souvenir de moi » : reconnexion automatique tant que la licence est active"
         }
       ],
       "latest": {
-        "version": "2.2.0",
-        "title": "ESP squelettes + launcher 100 % automatique",
-        "date": "2026-12-22"
+        "version": "2.3.0",
+        "title": "Protection anti-RE, maj dans le client et exe autonome",
+        "date": "2026-12-23"
       },
       "shots": [
         "assets/shots/sds-esp.png",
