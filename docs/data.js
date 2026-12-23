@@ -26,7 +26,7 @@ window.AERO_SITE = {
       "label": "Aero Client — Minecraft",
       "game": "Minecraft 1.8.9 · Lunar Client",
       "tagline": "Le client **Aero Client** pour Minecraft, compatible **Lunar Client 1.8.9** sous Windows.\nLe launcher détecte le jeu, injecte le module et ouvre le menu des modules.\nMises à jour automatiques intégrées : le client vérifie et installe la dernière version au lancement.",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "prices": [
         {
           "unit": "1 jour",
@@ -72,8 +72,8 @@ window.AERO_SITE = {
         }
       ],
       "latest": {
-        "version": "1.2.0",
-        "title": "Protection anti-RE, maj dans le client et exe autonome",
+        "version": "1.2.1",
+        "title": "Redémarrage immédiat après mise à jour",
         "date": "2026-12-23"
       },
       "shots": []
@@ -86,7 +86,7 @@ window.AERO_SITE = {
       "label": "AeroClient — The Seven Deadly Sins: Origin",
       "game": "The Seven Deadly Sins: Origin",
       "tagline": "Cheat **externe** pour **The Seven Deadly Sins: Origin** : aucune injection dans le jeu.\nLecture mémoire via le driver kernel maison **RbShield**, overlay D3D11 et menu ImGui en français.\nInterface **Aurora Glass** : launcher et menu en verre dépoli, dégradés bleu/cyan et notifications animées.\nMises à jour automatiques intégrées : le client vérifie et installe la dernière version au lancement.",
-      "version": "2.3.0",
+      "version": "2.3.1",
       "prices": [
         {
           "unit": "1 jour",
@@ -128,7 +128,7 @@ window.AERO_SITE = {
         },
         {
           "name": "🎛️ Confort & discrétion",
-          "value": "• 100 % externe : aucune injection dans le jeu\n• Lecture mémoire via le driver kernel maison **RbShield** (compatible XIGNCODE3 — charger le driver avant le jeu)\n• Overlay D3D11 click-through, menu ImGui en français (`INSERT`), mode maître `F1`\n• Launcher automatique : vérification du driver, attente du jeu, compte à rebours 5 s — aucun bouton d'ouverture manuelle, l'overlay ne s'ouvre qu'une fois le jeu attaché\n• En cas d'échec du pilote : « Réessayer le pilote » et « Quitter » ; sinon un unique bouton « Quitter »\n• Configuration sauvegardée automatiquement (`aeroclient_config.json`)"
+          "value": "• 100 % externe : aucune injection dans le jeu\n• Lecture mémoire via le driver kernel maison **RbShield** (compatible XIGNCODE3 — charger le driver avant le jeu)\n• Overlay D3D11 click-through, menu ImGui en français (`INSERT`), mode maître `F1`\n• Fenêtres Windows (launcher, connexion, mise à jour) normales : passables derrière les autres fenêtres et réductibles depuis la barre des tâches\n• Launcher automatique : vérification du driver, attente du jeu, compte à rebours 5 s — aucun bouton d'ouverture manuelle, l'overlay ne s'ouvre qu'une fois le jeu attaché\n• En cas d'échec du pilote : « Réessayer le pilote » et « Quitter » ; sinon un unique bouton « Quitter »\n• Configuration sauvegardée automatiquement (`aeroclient_config.json`)"
         },
         {
           "name": "🛡️ Protection & sécurité",
@@ -136,8 +136,8 @@ window.AERO_SITE = {
         }
       ],
       "latest": {
-        "version": "2.3.0",
-        "title": "Protection anti-RE, maj dans le client et exe autonome",
+        "version": "2.3.1",
+        "title": "Fenêtres Windows libérées du premier plan",
         "date": "2026-12-23"
       },
       "shots": [
