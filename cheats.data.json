@@ -1,6 +1,6 @@
 {
   "minecraft": {
-    "version": "1.2.0",
+    "version": "1.2.1",
     "tagline": "Le client **Aero Client** pour Minecraft, compatible **Lunar Client 1.8.9** sous Windows.\nLe launcher détecte le jeu, injecte le module et ouvre le menu des modules.\nMises à jour automatiques intégrées : le client vérifie et installe la dernière version au lancement.",
     "features": [
       {
@@ -25,6 +25,15 @@
       }
     ],
     "changelog": [
+      {
+        "version": "1.2.1",
+        "date": "2026-12-23",
+        "title": "Redémarrage immédiat après mise à jour",
+        "changes": [
+          "**Mise à jour dans le client** : le bouton Redémarrer ferme bien AeroClient pour laisser le programme de mise à jour remplacer l'exécutable et relancer la nouvelle version (l'ancien processus restait bloqué sur l'écran de mise à jour).",
+          "**Téléchargement en arrière-plan** : tu peux cliquer sur Redémarrer pendant le téléchargement, la mise à jour s'installe dès qu'il est terminé."
+        ]
+      },
       {
         "version": "1.2.0",
         "date": "2026-12-23",
