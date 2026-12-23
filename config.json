@@ -16,16 +16,16 @@
       "version": "2.3.3"
     },
     "tof": {
-      "at": 1797991710110,
+      "at": 1797992190432,
       "by": null,
-      "note": "Fermeture automatique avec le jeu",
-      "version": "1.0.1"
+      "note": "Version complète affichée partout",
+      "version": "1.0.2"
     }
   },
   "published": {
     "minecraft": "1.2.2",
     "sds": "2.3.3",
-    "tof": "1.0.1"
+    "tof": "1.0.2"
   },
   "panels": {
     "1584743016827068527": "1584743055444025387",
