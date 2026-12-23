@@ -1,6 +1,6 @@
 // Aero Services — fiches des cheats : salons dédiés, fonctionnalités, tarifs et changelog.
 // Les données version / tagline / features / changelog viennent de `cheats.data.json`, généré par
-// `scripts/sync-cheats.js` à partir des manifestes `aero-cheat.json` des projets (mincraft, SDSExternal).
+// `scripts/sync-cheats.js` à partir des manifestes `aero-cheat.json` des projets (mincraft, SDSExternal, TOFExternal).
 // Le bot réédite la fiche du salon à chaque démarrage et publie automatiquement les nouvelles versions
 // du changelog dans #mises-à-jour (état `published` dans config.json).
 const fs = require("fs");
@@ -38,6 +38,18 @@ const BASE = [
     game: "The Seven Deadly Sins: Origin",
     topic: "⚔️ AeroClient — The Seven Deadly Sins: Origin : fonctionnalités, tarifs et commande",
     aliases: ["sds", "sdsorigin", "aerosds", "aeroclient", "aeroclientsds", "origin", "seven", "thesevendeadlyssinsorigin"],
+    prices: { "1 jour": "3 €", "1 semaine": "6 €", "1 mois": "12 €", "À vie": "30 €" },
+  },
+  {
+    key: "tof",
+    short: "AeroToF",
+    emoji: "🗼",
+    channel: "aeroclient-tof",
+    title: "AeroClient — Tower of Fantasy",
+    label: "AeroClient — Tower of Fantasy",
+    game: "Tower of Fantasy (Steam)",
+    topic: "🗼 AeroClient — Tower of Fantasy : fonctionnalités, tarifs et commande",
+    aliases: ["tof", "toweroffantasy", "tofsteam", "aerotof", "aeroclienttof", "towerfantasy"],
     prices: { "1 jour": "3 €", "1 semaine": "6 €", "1 mois": "12 €", "À vie": "30 €" },
   },
 ];

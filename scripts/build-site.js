@@ -15,7 +15,10 @@ const config = readJson("site.config.json");
 
 const UNITS = ["1 jour", "1 semaine", "1 mois", "À vie"];
 
-const showShots = { sds: ["sds-esp.png", "sds-killaura.png", "sds-launcher.png"] };
+const showShots = {
+  sds: ["sds-esp.png", "sds-killaura.png", "sds-launcher.png"],
+  tof: ["tof-esp.jpg", "tof-menu.jpg", "tof-monde.png"],
+};
 
 const cheats = CHEATS.map(c => ({
   key: c.key,
@@ -68,7 +71,7 @@ copy(path.join(SITE, "app.js"), path.join(OUT, "app.js"));
 copy(path.join(ASSETS, "icon.png"), path.join(OUT, "assets", "icon.png"));
 copy(path.join(ASSETS, "banner.png"), path.join(OUT, "assets", "banner.png"));
 for (const file of fs.readdirSync(path.join(SITE, "shots"))) {
-  if (file.endsWith(".png")) copy(path.join(SITE, "shots", file), path.join(OUT, "assets", "shots", file));
+  if (file.endsWith(".png") || file.endsWith(".jpg")) copy(path.join(SITE, "shots", file), path.join(OUT, "assets", "shots", file));
 }
 
 // Page HTML avec remplacement des placeholders

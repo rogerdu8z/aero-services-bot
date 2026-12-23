@@ -57,7 +57,7 @@ module.exports = [
     level: "staff",
     usage: "<client> [détails]",
     description: "Annoncer la mise à jour d'un client dans #mises-à-jour. Sans argument : dernière mise à jour de chaque client.",
-    examples: ["{p}maj AeroMinecraft", "{p}maj AeroSDS | Nouveau menu et ESP amélioré", "{p}mise a jour AeroMinecraft"],
+    examples: ["{p}maj AeroMinecraft", "{p}maj AeroSDS | Nouveau menu et ESP amélioré", "{p}maj AeroToF | Sortie du client Tower of Fantasy", "{p}mise a jour AeroMinecraft"],
     async run(ctx) {
       const args = ctx.args.slice();
       // "+mise a jour AeroMinecraft ..." → retire "a jour" pour retomber sur le client.

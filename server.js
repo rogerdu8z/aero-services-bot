@@ -27,7 +27,7 @@ for (const file of [".env", "env.txt"]) {
 }
 
 const BRAND = "Aero Services";
-const GAMES = ["The Seven Deadly Sins: Origin", "Minecraft — Aero Client"];
+const GAMES = ["The Seven Deadly Sins: Origin", "Minecraft — Aero Client", "Tower of Fantasy"];
 const GAMES_TXT = GAMES.join(" · ");
 const ASSETS = path.join(__dirname, "assets");
 
@@ -118,6 +118,7 @@ const SELF_ROLES = [
   { key: "promos",    label: "Promotions",    emoji: "🎁", desc: "Offres et promotions",             style: ButtonStyle.Primary },
   { key: "sds",       label: "SDS Origin",    emoji: "⚔️", desc: "The Seven Deadly Sins: Origin",     style: ButtonStyle.Secondary },
   { key: "minecraft", label: "Minecraft",     emoji: "🧱", desc: "Aero Client — Minecraft",          style: ButtonStyle.Secondary },
+  { key: "tof",       label: "Tower of Fantasy", emoji: "🗼", desc: "AeroClient — Tower of Fantasy", style: ButtonStyle.Secondary },
 ];
 
 const ticketRow = claimedBy => new ActionRowBuilder().addComponents(
@@ -229,6 +230,7 @@ client.once(Events.ClientReady, async () => {
     const rPingPromos   = await role("🎁 Promotions", 0xe91e63, false, [], true);
     const rPingSds      = await role("⚔️ SDS Origin", C.purple, false, [], true);
     const rPingMc       = await role("🧱 Minecraft", C.green, false, [], true);
+    const rPingTof      = await role("🗼 Tower of Fantasy", 0x8ed8ff, false, [], true);
     // Complète les permissions des rôles déjà existants (sans retirer celles ajoutées à la main).
     const ensurePerms = async (r, perms) => {
       const wanted = perms.reduce((acc, perm) => acc | perm, 0n);
@@ -237,7 +239,7 @@ client.once(Events.ClientReady, async () => {
     };
     await ensurePerms(rOwner, [P.Administrator]);
     await ensurePerms(rStaff, STAFF_PERMS);
-    for (const r of [rPingAnnonces, rPingUpdates, rPingPromos, rPingSds, rPingMc]) {
+    for (const r of [rPingAnnonces, rPingUpdates, rPingPromos, rPingSds, rPingMc, rPingTof]) {
       if (!r.mentionable) await r.setMentionable(true, "Rôle de notification Aero").catch(e => console.warn("mentionnable " + r.name + ":", e.message));
     }
     const pingRoles = {
@@ -246,6 +248,7 @@ client.once(Events.ClientReady, async () => {
       promos: rPingPromos.id,
       sds: rPingSds.id,
       minecraft: rPingMc.id,
+      tof: rPingTof.id,
     };
 
     ids = { owner: rOwner.id, staff: rStaff.id, membre: rMembre.id, pingRoles };
@@ -339,6 +342,7 @@ client.once(Events.ClientReady, async () => {
     }
     const aeroClient = cheatChannels.minecraft;
     const aeroSds = cheatChannels.sds;
+    const aeroTof = cheatChannels.tof;
     const paiement = await ch({ name: "paiements", parent: shop, ow: memberRO, topic: "💳 Moyens de paiement acceptés" });
     const ticketPanel = await ch({ name: "ouvrir-un-ticket", parent: shop, ow: memberRO, topic: "🎫 Ouvre un ticket pour commander ou contacter le staff" });
 
@@ -369,7 +373,7 @@ client.once(Events.ClientReady, async () => {
       ...ids, annonces: annonces.id, updates: majCh.id, logs: logs.id, ticketsCat: ticketsCat.id,
       general: general.id, panel: ticketPanel.id, stock: stockCh.id, roles: rolesCh.id,
       cheats: Object.fromEntries(CHEATS.map(c => [c.key, cheatChannels[c.key].id])),
-      aeroMc: aeroClient.id, aeroSds: aeroSds.id,
+      aeroMc: aeroClient.id, aeroSds: aeroSds.id, aeroTof: aeroTof.id,
     };
     await g.setSystemChannel(logs.id).catch(() => {});
 
@@ -389,7 +393,8 @@ client.once(Events.ClientReady, async () => {
     await setBotMessage(majCh, { embeds: [embed(C.blue, "🔄 Mises à jour des clients",
       "Toutes les nouvelles versions des clients **" + BRAND + "** sont annoncées ici.\n\n" +
       "• 🧱 **Aero Client — Minecraft**\n" +
-      "• ⚔️ **AeroClient — The Seven Deadly Sins: Origin**\n\n" +
+      "• ⚔️ **AeroClient — The Seven Deadly Sins: Origin**\n" +
+      "• 🗼 **AeroClient — Tower of Fantasy**\n\n" +
       "**Publication automatique** : dès qu'une nouvelle version d'un client est poussée (changelog du projet), le bot publie ici le patch — client concerné, version et liste des ajouts / correctifs. Le staff peut aussi annoncer manuellement avec `+maj <client> [détails]`.\n" +
       "Pense à vérifier ce salon avant de signaler un bug ou de redemander une version.",
       [
@@ -435,7 +440,7 @@ client.once(Events.ClientReady, async () => {
       ])] });
 
     await setBotMessage(faq, { embeds: [embed(C.blue, "❓ FAQ", "Les questions les plus fréquentes. Pour le reste, ouvre un ticket.", [
-      { name: "Quels jeux sont disponibles ?", value: "Actuellement : **" + GAMES_TXT + "**. Fonctionnalités et tarifs : <#" + aeroSds.id + "> et <#" + aeroClient.id + ">. D'autres jeux arrivent bientôt." },
+      { name: "Quels jeux sont disponibles ?", value: "Actuellement : **" + GAMES_TXT + "**. Fonctionnalités et tarifs : <#" + aeroSds.id + ">, <#" + aeroClient.id + "> et <#" + aeroTof.id + ">. D'autres jeux arrivent bientôt." },
       { name: "Combien coûte un cheat ?", value: "Formules **1 jour / 1 semaine / 1 mois / À vie** — grille complète dans <#" + tarifs.id + "> et dans le salon de chaque cheat." },
       { name: "Comment commander ?", value: "Ouvre un ticket dans <#" + ticketPanel.id + "> → bouton 🛒 Commander." },
       { name: "Quels moyens de paiement ?", value: "Voir <#" + paiement.id + ">." },
@@ -451,6 +456,7 @@ client.once(Events.ClientReady, async () => {
       [
         { name: "⚔️ " + GAMES[0], value: `Fonctionnalités et tarifs dans <#${aeroSds.id}>.\nÀ partir de **${cheat("sds").prices["1 jour"]} / jour** — aussi en semaine, mois et à vie.` },
         { name: "🧱 " + GAMES[1], value: `Client Minecraft maison — fonctionnalités et tarifs dans <#${aeroClient.id}>.\nÀ partir de **${cheat("minecraft").prices["1 jour"]} / jour** — aussi en semaine, mois et à vie.` },
+        { name: "🗼 " + GAMES[2], value: `Cheat externe user-mode (ESP 3D, squelettes, radar, aimbot, kill aura, téléportation) — fonctionnalités et tarifs dans <#${aeroTof.id}>.\nÀ partir de **${cheat("tof").prices["1 jour"]} / jour** — aussi en semaine, mois et à vie.` },
         { name: "💎 Tarifs & formules", value: "Grille complète dans <#" + tarifs.id + "> · commande via <#" + ticketPanel.id + ">." },
         { name: "🚀 Prochainement", value: "D'autres jeux sont en préparation — surveille <#" + annonces.id + ">." },
       ])] });
@@ -544,9 +550,9 @@ client.once(Events.ClientReady, async () => {
       "**`+rename nom`** : renomme le salon du ticket.",
       "**`+fermer [raison]`** ou bouton **🔒** : transcript dans <#" + logs.id + ">, copie en MP au client, puis suppression du salon.",
       "**`+annonce titre | message`** : publie une annonce dans <#" + annonces.id + ">.",
-      "**`+maj AeroMinecraft [détails]`** (ou `+mise a jour AeroMinecraft`) : annonce une mise à jour client dans <#" + majCh.id + "> (`AeroMinecraft`, `AeroSDS`).",
+      "**`+maj AeroMinecraft [détails]`** (ou `+mise a jour AeroMinecraft`) : annonce une mise à jour client dans <#" + majCh.id + "> (`AeroMinecraft`, `AeroSDS`, `AeroToF`).",
       "**`+maj`** : affiche la dernière mise à jour de chaque client.",
-      "Fiches cheats (fonctionnalités + tarifs, éditées au redémarrage depuis `cheats.js`) : <#" + aeroClient.id + "> et <#" + aeroSds.id + ">.",
+      "Fiches cheats (fonctionnalités + tarifs, éditées au redémarrage depuis `cheats.js`) : <#" + aeroClient.id + ">, <#" + aeroSds.id + "> et <#" + aeroTof.id + ">.",
       "**`+stock etat`** : change le statut dans <#" + stockCh.id + "> (🟢 disponible / 🔴 rupture / 🟡 maintenance).",
       "**`+stats`** : tickets ouverts / fermés et stock.",
       "**`+avertir @membre raison`** / **`+avertissements @membre`** / **`+sanctions @membre`** / **`+effacer-avertissements @membre`** : avertissements et historique.",
@@ -554,7 +560,7 @@ client.once(Events.ClientReady, async () => {
       "**`+purge 50`** (`+clear`) / **`+lock`** / **`+unlock`** / **`+hide`** / **`+unhide`** / **`+slowmode 10s`** / **`+snipe`** : outils de salon.",
       "**`+addrole @membre rôle`** / **`+delrole @membre rôle`** / **`+nick @membre pseudo`** : rôles et pseudos.",
       "**`+automod activer|desactiver`** : anti-spam, invitations Discord et mentions excessives.",
-      "Rôles : <#" + rolesCh.id + "> (boutons libre-service 🔔 Annonces / 🔄 Mises à jour / 🎁 Promotions / ⚔️ SDS Origin / 🧱 Minecraft) ; 💎 VIP et 🤝 Partenaire via `+addrole`.",
+      "Rôles : <#" + rolesCh.id + "> (boutons libre-service 🔔 Annonces / 🔄 Mises à jour / 🎁 Promotions / ⚔️ SDS Origin / 🧱 Minecraft / 🗼 Tower of Fantasy) ; 💎 VIP et 🤝 Partenaire via `+addrole`.",
       "",
       "Rappels : jamais de vente hors ticket · jamais de remboursement après livraison · attribue le rôle 🛒 Client après un achat.",
     ].join("\n"))] });
