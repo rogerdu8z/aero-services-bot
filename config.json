@@ -4,21 +4,21 @@
   "prefix": "+",
   "updates": {
     "minecraft": {
-      "at": 1797984996885,
+      "at": 1797991324579,
       "by": null,
-      "note": "Redémarrage immédiat après mise à jour",
-      "version": "1.2.1"
+      "note": "Fermeture automatique avec le jeu",
+      "version": "1.2.2"
     },
     "sds": {
-      "at": 1797989482824,
+      "at": 1797991325516,
       "by": null,
-      "note": "La croix ferme vraiment le client",
-      "version": "2.3.2"
+      "note": "Fermeture automatique avec le jeu",
+      "version": "2.3.3"
     }
   },
   "published": {
-    "minecraft": "1.2.1",
-    "sds": "2.3.2"
+    "minecraft": "1.2.2",
+    "sds": "2.3.3"
   },
   "panels": {
     "1584743016827068527": "1584743055444025387",
