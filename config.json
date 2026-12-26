@@ -20,12 +20,19 @@
       "by": null,
       "note": "Version complète affichée partout",
       "version": "1.0.2"
+    },
+    "fortnite": {
+      "at": 1798313012783,
+      "by": null,
+      "note": "Aimbot état de l'art, prédiction/lead, ESP 44.10 et UI Disconnect 5 onglets",
+      "version": "1.0.1"
     }
   },
   "published": {
     "minecraft": "1.2.2",
     "sds": "2.3.3",
-    "tof": "1.0.2"
+    "tof": "1.0.2",
+    "fortnite": "1.0.1"
   },
   "panels": {
     "1584743016827068527": "1584743055444025387",
