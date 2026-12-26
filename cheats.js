@@ -52,6 +52,18 @@ const BASE = [
     aliases: ["tof", "toweroffantasy", "tofsteam", "aerotof", "aeroclienttof", "towerfantasy"],
     prices: { "1 jour": "3 €", "1 semaine": "6 €", "1 mois": "12 €", "À vie": "30 €" },
   },
+  {
+    key: "fortnite",
+    short: "AeroFortnite",
+    emoji: "🪂",
+    channel: "aeroclient-fortnite",
+    title: "AeroClient — Fortnite",
+    label: "AeroClient — Fortnite",
+    game: "Fortnite",
+    topic: "🪂 AeroClient — Fortnite : fonctionnalités, tarifs et commande",
+    aliases: ["fortnite", "fn", "aerofortnite", "aeroclientfortnite", "aero fn", "fort"],
+    prices: { "1 jour": "3 €", "1 semaine": "6 €", "1 mois": "12 €", "À vie": "30 €" },
+  },
 ];
 
 const CHEATS = BASE.map(c => {

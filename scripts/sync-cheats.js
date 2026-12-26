@@ -12,6 +12,7 @@ const MANIFESTS = [
   { key: "minecraft", file: process.env.AERO_MANIFEST_MC || "C:\\Users\\vatii\\Desktop\\mincraft\\aero-cheat.json" },
   { key: "sds", file: process.env.AERO_MANIFEST_SDS || "C:\\Users\\vatii\\Desktop\\Cheat\\SDSExternal\\aero-cheat.json" },
   { key: "tof", file: process.env.AERO_MANIFEST_TOF || "C:\\Users\\vatii\\Desktop\\Cheat\\TOFExternal\\aero-cheat.json" },
+  { key: "fortnite", file: process.env.AERO_MANIFEST_FN || "C:\\Users\\vatii\\Desktop\\Cheat\\FortniteExternal\\client\\aero-cheat.json" },
 ];
 const DRY = process.argv.includes("--dry");
 

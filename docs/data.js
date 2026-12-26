@@ -225,6 +225,82 @@ window.AERO_SITE = {
         "assets/shots/tof-menu.jpg",
         "assets/shots/tof-monde.png"
       ]
+    },
+    {
+      "key": "fortnite",
+      "short": "AeroFortnite",
+      "emoji": "🪂",
+      "title": "AeroClient — Fortnite",
+      "label": "AeroClient — Fortnite",
+      "game": "Fortnite",
+      "tagline": "Client **externe hyperviseur** pour **Fortnite** : mémoire lue par le canal CPUID d'Ophion (loader UEFI au boot), sans `OpenProcess`, handle de processus, pilote chargé à chaud ni injection.\nInterface **Disconnect** 5 onglets (Aimbot, Visuals, Loot, Radar, Settings), aimbot **état de l'art** (prédiction/lead balistique, humanisation SigmaDrift) et input HID matériel (KMBox Net / Arduino-RP2040).",
+      "version": "1.0.1",
+      "prices": [
+        {
+          "unit": "1 jour",
+          "price": "3 €",
+          "best": false
+        },
+        {
+          "unit": "1 semaine",
+          "price": "6 €",
+          "best": false
+        },
+        {
+          "unit": "1 mois",
+          "price": "12 €",
+          "best": false
+        },
+        {
+          "unit": "À vie",
+          "price": "30 €",
+          "best": true
+        }
+      ],
+      "features": [
+        {
+          "name": "🧠 Canal hyperviseur Ophion (CPUID)",
+          "value": "• Hyperviseur Ophion chargé au boot par le loader UEFI (aucun service ni pilote kernel à chaud)\n• Canal CPUID dédié : `PING`, `AUTH` (token ring 3, lie le DTB du client), `PROC` (Eprocess, DTB, PEB), `READ` (walk de pages dans le DTB de Fortnite)\n• Constantes du protocole (leaf, magic, token) obfusquées au runtime, absentes du binaire en clair\n• Re-AUTH automatique si un autre processus reprend le canal ; lecture seule stricte, aucune écriture mémoire exposée"
+        },
+        {
+          "name": "🛰️ Attache & scan du monde (offsets 44.10)",
+          "value": "• Cible `FortniteClient-Win64-Shipping.exe` trouvée par snapshot Toolhelp32 (nom d'image), sans ouvrir de handle de processus\n• Chaîne `GEngine → GameViewport → UWorld → GameState/GameInstance/Levels`, `PlayerArray`, `ULevel::Actors`, `GNames`\n• Joueurs, bots, à terre (DBNO), équipe, santé/bouclier, squelette, caméra et arme locale (vitesse projectile / gravité)\n• Jeu fermé ou tué = libération et fermeture automatique du client"
+        },
+        {
+          "name": "🎯 Aimbot état de l'art (prédiction / lead)",
+          "value": "• Algorithme nightfall : VelTable EMA 0.7/0.3 (clamp 900 cm/s), lead hitscan proportionnel à la distance, `projectileLead` balistique avec gravité `0.5·g·t²` — prédit la position d'un joueur qui court ou bouge\n• Vitesse / gravité auto lues sur l'arme locale (ou manuelles), latence de lead 0-200 ms, temps de vol max\n• Cibles joueurs / bots, équipe, à terre ; priorité réticule / distance / vie basse, bonus sticky, tie-break déterministe\n• Zones tête / cou / poitrine / bassin / os le plus proche + touche alt ; profils par arme (fusil, pompe, SMG, pistolet, sniper, autre)\n• Humanisation : réaction 0-500 ms, courbes linéaire / ease-out / ease-in-out, jitter, deadzone, stop error, max step, micro-accumulateur sous-pixel\n• Flick d'acquisition SigmaDrift au-delà de 22 px, null fallback 0.5 s ; Hold ou Toggle, cercle FOV (styles + pulse), target line, lead point"
+        },
+        {
+          "name": "🖥️ Visuals (ESP)",
+          "value": "• Box 2D et box 3D (8 coins réels tournés), coins en L, remplissage dégradé, épaisseur réglable\n• Squelette hiérarchique (lignes, articulations ou les deux) avec filtre des os parasites et portée dédiée\n• Barres vie / bouclier (ségmentées, gauche ou droite), nom, distance (mètres ou pieds), info line (niveau, plateforme, kills, équipe, arme)\n• Snaplines (origine et arrivée configurables), marqueurs de tête (point, cercle, croix, losange, triangle)\n• Filtres joueurs / bots / DBNO / équipe / distance, visibilité heuristique `LastRenderTime`, atténuation des joueurs cachés, couleurs dédiées"
+        },
+        {
+          "name": "💎 Loot & conteneurs",
+          "value": "• Conteneurs : coffres, caisses de munitions, largages, lamas, véhicules occupés, distributeurs, feux de camp, bidons de nitro, tyroliennes, ignorer les déjà fouillés\n• Butin au sol (`FortPickup`) : catégories armes / munitions / soins / lance-grenades / consommables / pièges / matériaux / autres\n• Sous-filtres par type d'arme et de munitions, rareté minimale (Commun → Mythique), noms, distances, mode point\n• Portées butin / conteneurs distinctes, cercle FOV butin, smart heals (seuils vie / bouclier), masquer le butin en ADS"
+        },
+        {
+          "name": "🧭 Radar & zone",
+          "value": "• Radar 2D configurable : coin, taille, portée, style de blip (point, flèche, point + flèche), nord en haut, boussole, grille, anneaux de portée, cône de vue\n• Safe zone / tempête et flèche de tempête quand GameState les expose\n• Blips ennemis / alliés / bots, butin et conteneurs en option, étiquettes de distance, taille et opacité réglables"
+        },
+        {
+          "name": "🎮 Input aimbot HID (KMBox Net / série)",
+          "value": "• Backends sélectionnables : Auto, **KMBox Net** (UDP local, IP/port), **Arduino / RP2040** (port COM, baud) ou logiciel de secours pour le développement\n• Aucun `SendInput` / `mouse_event` en production : le chemin par défaut passe par le matériel HID (firmware `tools/aero_hid_arduino`), le fallback `NtUserSendInput` reste réservé au dev\n• Statut du backend et détail en direct dans Réglages, reconnexion automatique à chaud"
+        },
+        {
+          "name": "⚙️ Interface Disconnect · 5 onglets",
+          "value": "• Menu 920×640 Disconnect (`#070508`, `#AD88D5`) : wordmark `AeroClient.fn`, onglets Aimbot / Visuals / Loot / Radar / Settings, chip licence à compte à rebours en direct, croix qui ferme réellement le process, footer `AeroClient · Fortnite v1.0.1`\n• Deux colonnes défilantes par onglet, toasts animés, header déplaçable, sauvegarde auto 400 ms\n• Settings : touches rebindables, presets Legit / Legit+ / Semi-rage / Rage, Save / Reload / Reset, export / import JSON, recherche globale `Ctrl+F`, stream-proof `WDA_EXCLUDEFROMCAPTURE`, FPS / Info HUD, battle mode, mode maître, compte / licence / expiration, diagnostic HV, joueurs proches, déconnexion"
+        },
+        {
+          "name": "🔐 Auth, licence & protection",
+          "value": "• Authentification Supabase par produit `fortnite` (launcher v6) avec compteur de licence en direct (chip en-tête et bloc Compte dans Réglages)\n• Session `aero_check` toutes les 45 s mais en pause tant que le jeu est attaché : aucun paquet réseau pendant une session de jeu\n• Protection anti-RE / anti-crack / anti-copie : anti-débogage, anti-outils, anti-VM, intégrité SHA-256 de `.text` au lancement et en continu, chaînes sensibles obfusquées\n• Mises à jour automatiques (`fn-v` sur GitHub) vérifiées et téléchargées avec SHA-256 dans le launcher et l'overlay ; configuration JSON `aeroclient_config.json` sauvegardée de façon atomique"
+        }
+      ],
+      "latest": {
+        "version": "1.0.1",
+        "title": "Aimbot état de l'art, prédiction/lead, ESP 44.10 et UI Disconnect 5 onglets",
+        "date": "2026-12-26"
+      },
+      "shots": []
     }
   ]
 };
