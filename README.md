@@ -1,123 +1,305 @@
-# Aero Services — serveur Discord
+# Bot Discord : sécurité, modération et organisation
 
-Bot Discord (discord.js v14) qui construit et fait tourner le serveur de vente **Aero Services**.
+163 commandes, uniquement avec le préfixe `+`. L'ancien bot (`server.js`) et sa documentation (`README-ancien.md`) sont toujours là.
 
-Jeux actuels : **The Seven Deadly Sins: Origin**, **Tower of Fantasy** et **Minecraft — Aero Client** (liste `GAMES` en haut de `server.js`, un seul endroit à éditer pour ajouter des jeux).
+## Installation
 
-## Setup
+1. Sur https://discord.com/developers/applications, ouvre ton bot, onglet **Bot**, et active **Server Members Intent** et **Message Content Intent**.
+2. Invite-le avec la permission **Administrateur** (onglet OAuth2, scope `bot`).
+3. Copie `.env.example` sous le nom `.env` et colle ton token après `DISCORD_TOKEN=`.
+4. Dans ce dossier, lance `npm install` puis `npm start`. Node.js 20 ou plus récent est nécessaire.
+5. Dans Discord : **Paramètres du serveur → Rôles**, et place le rôle du bot **tout en haut**. Sans ça, il ne peut pas sanctionner les personnes au-dessus de lui.
 
-1. Bot : https://discord.com/developers/applications → application **AeroBot** (`1584739962916573246`) → onglet **Bot** → **Privileged Gateway Intents** → active **Message Content Intent** et **Server Members Intent** → **Save Changes**.
-   ⚠️ Obligatoire : les commandes à préfixe `+` lisent le contenu des messages ; Server Members Intent permet de retrouver les membres par pseudo (modération) et de garder rôles/pseudos à jour. Sans ces intents, le bot refuse de se connecter ou la modération par pseudo échoue.
-2. Invite-le avec la permission **Administrateur** (OAuth2 → scope `bot`) :
-   `https://discord.com/api/oauth2/authorize?client_id=1584739962916573246&permissions=8&scope=bot`
-3. Lance (le bot lit automatiquement `.env` : `DISCORD_TOKEN`, `GUILD_ID`) :
+Ne lance pas l'ancien et le nouveau bot en même temps avec le même token : ils répondraient tous les deux.
 
-```powershell
-cd C:\Users\vatii\Desktop\Cheat\AeroService-Discord
-node server.js
-```
+## Premiers réglages (dans cet ordre)
 
-## Site vitrine (Cloudflare Pages)
+| Commande | Effet |
+|---|---|
+| `+backup creer` | Sauvegarde ton serveur avant de commencer |
+| `+panel` | Règle presque tout avec des boutons, sans retenir les commandes |
+| `+setup` | Crée les salons et rôles manquants depuis un modèle, sans toucher à l'existant |
+| `+logs-auto` | Crée les salons de logs |
+| `+antiraid on` | Active l'antiraid (**coupé par défaut**) |
+| `+wl @membre` | Autorise une personne de confiance à dépasser les limites de l'antiraid |
+| `+automod on` | Active les filtres de messages |
+| `+audit` | Note la sécurité du serveur et dit quoi corriger |
 
-- **Adresse principale : https://aero-services.pages.dev/** — projet Cloudflare Pages `aero-services` (compte `bernaud8@gmail.com`, upload direct depuis `docs/` via Wrangler, branche de prod `main`). Miroir : GitHub Pages (`main` / `docs`) sur `https://rogerdu8z.github.io/aero-services-bot/`.
-- `site/` : template du site (`index.html`, `style.css`, `app.js`) + captures `shots/` — thème Aurora Glass, responsive.
-- `site.config.json` : nom, tagline, URL du site (`siteUrl`), invitation Discord, état du stock (`disponible` / `rupture` / `attente`) et bloc PayPal (`url` vide = compte et montant communiqués dans le ticket).
-- `node scripts/build-site.js` : régénère `docs/` (données lues depuis `cheats.js` + `cheats.data.json` + `site.config.json`) — à relancer après chaque mise à jour de cheat ou changement de config.
-- Déploiement : `git push origin main` met à jour le miroir GitHub Pages ; pour Cloudflare Pages, après le build :
-  `npx.cmd wrangler pages deploy docs --project-name=aero-services --branch=main --commit-dirty=true` (auth Wrangler déjà enregistrée sur ce PC ; ne jamais committer de token, `.wrangler`/`.env` restent hors dépôt). Vérifier ensuite `https://aero-services.pages.dev/`.
-- Paiement affiché : **PayPal entre amis & proches uniquement** ; toutes les commandes passent par un ticket Discord (invitation `discord.gg/Q948sgzNAg`).
-- Aperçu avant push : ouvrir `docs/index.html` dans Chrome (ou capture headless `--headless=new --window-size=1440,6800 --screenshot=...`).
+Un panneau de vérification ou un menu de rôles publié avant l'arrivée des thèmes doit être republié une fois pour suivre le thème et les bannières.
 
-## Visuels
+Si tu viens de l'ancien bot, republie les panneaux avec `+verification`, `+ticket-setup` et `+rolemenu` : les anciens boutons ne répondent plus.
 
-- `assets/icon.png` — logo du serveur (appliqué comme icône du serveur ; source : `icon.svg`).
-- `assets/banner.png` — bannière des embeds `annonces` et `ouvrir-un-ticket` (source : `banner.svg`).
-- Pour régénérer un PNG après édition du SVG (Chrome headless) :
+## Apparence, tickets et recrutement
 
-```powershell
-& "C:\Program Files\Google\Chrome\Application\chrome.exe" --headless=new --disable-gpu --hide-scrollbars --window-size=1024,1024 --screenshot="assets\icon.png" "file:///C:/Users/vatii/Desktop/Cheat/AeroService-Discord/assets/icon.svg"
-& "C:\Program Files\Google\Chrome\Application\chrome.exe" --headless=new --disable-gpu --hide-scrollbars --window-size=1600,600 --screenshot="assets\banner.png" "file:///C:/Users/vatii/Desktop/Cheat/AeroService-Discord/assets/banner.svg"
-```
+| Commande | Effet |
+|---|---|
+| `+theme` | Change d'un coup les couleurs, les emojis et les images (8 thèmes) |
+| `+theme-perso` | Ton propre thème : couleurs, emojis et image de fond (joins une image à la commande) |
+| `+bienvenue carte on` | Carte de bienvenue en image, avec la photo du membre (active par défaut) ; pareil pour `+depart carte on` |
+| `+banniere-panneau tickets auto` | Bannière sur le panneau des tickets ; marche aussi pour `verification` et `roles`, avec un lien ou une image jointe |
+| `+embed <lien du message>` | Modifie un embed déjà publié par le bot |
+| `+ticket-setup` | Règle aussi la relance (24 h) et la fermeture automatique (2 jours après la relance) |
+| `+reponse bonjour` | Envoie une réponse toute prête dans un ticket (`+reponse-add` pour créer les tiennes) |
+| `+candidature-setup` | Recrutement du staff : questions, rôle donné, salon privé des candidatures |
 
-## Structure du serveur
+Un ticket ne se ferme tout seul que si l'équipe a répondu en dernier. Si trois salons ou rôles sont supprimés en une minute, les owners peuvent tout recréer avec le bouton **Tout remettre** : l'alerte arrive dans le salon des logs `raid` et en message privé au propriétaire. Les anciens messages des salons ne peuvent pas être récupérés.
 
-- **Rôles** : 👑 Owner (admin) · 🛠️ Staff · 💎 VIP · 🤝 Partenaire · 💼 Revendeur · 🛒 Client · 👤 Membre · rôles libre-service : 🔔 Annonces · 🔄 Mises à jour · 🎁 Promotions · ⚔️ SDS Origin · 🗼 Tower of Fantasy · 🧱 Minecraft
-- **📢・INFORMATIONS** (visible par tous) : `règles`, `vérification` (bouton), `annonces`, `mises-à-jour` (mises à jour des clients), `tarifs`, `faq`
-- **🛒・BOUTIQUE** (membres vérifiés) : `catalogue`, `stock` (statut live), `aero-client-minecraft`, `aeroclient-sds-origin` et `aeroclient-tof` (un salon par cheat : fonctionnalités + tarifs), `paiements`, `ouvrir-un-ticket` (3 boutons : Commander / Support / Revendeur)
-- **💬・COMMUNAUTÉ** (membres vérifiés) : `général` (slowmode 5 s), `entraide`, `screenshots`, `rôles` (boutons libre-service), `🔊・vocal` (limite 25)
-- **⭐・AVIS CLIENTS** (membres vérifiés) : `avis-clients` (slowmode 60 s), `preuves`
-- **🎫・TICKETS** (privé) : salons `commande-<pseudo>` / `support-<pseudo>` / `revendeur-<pseudo>` créés à la demande
-- **🛠️・STAFF** (privé) : `staff-chat`, `guide-staff`, `logs` (aussi canal système du serveur), `dev`
+## Profils, badges et événements
 
-Chaque salon a un **topic** (description affichée en haut) ; slowmode et limite vocale configurés ; permissions par catégorie/salon.
+| Commande | Effet |
+|---|---|
+| `+profil` | Carte avec le niveau, l'argent, la réputation, les invitations et les badges |
+| `+badges` | Badges gagnés et progression vers les suivants |
+| `+top` | Classement en image avec les photos et le podium |
+| `+event demain 21h Titre \| Description` | Événement avec inscriptions, rappel 30 minutes avant et annonce du début |
+| `+boost-config salon #salon` | Remercie les boosters ; ils peuvent créer leur rôle avec `+mon-role` |
+| `+contestation-salon #staff` | Les membres sanctionnés peuvent s'expliquer, le staff accepte ou refuse |
 
-## Fonctionnalités
+- **Badges** : actifs par défaut, annoncés dans le salon des niveaux ou, à défaut, là où le membre écrit. `+niveaux` coupe les annonces. Les membres déjà présents reçoivent leurs badges sans annonce la première fois.
+- **Contestations** : sans salon choisi, elles arrivent dans les logs de modération. Sans logs non plus, le bouton n'apparaît pas. Une seule contestation par sanction, pendant 30 jours.
+- **Rôle de booster** : sans aucune permission, et supprimé quand le boost s'arrête.
+- **Heures des événements** : heure de Paris, à changer avec `TZ_BOT` dans `.env`.
 
-- Vérification par bouton → rôle 👤 Membre + message de bienvenue dans `#général` + log.
-- Tickets : Commander / Support / Revendeur, un ticket ouvert par membre, prise en charge (bouton ou `+claim`), ajout / retrait de membres (`+ajouter`, `+retirer`), renommage (`+rename`) et fermeture (`+fermer [raison]`) avec transcript dans `#logs` + copie en MP au client.
-- Boutique : messages des panneaux, état du stock (`+stock`), statistiques (`+stats`), annonces (`+annonce titre | message`), mises à jour des clients (`+maj AeroMinecraft [détails]` / `+maj AeroSDS` / `+maj AeroToF`, publiées dans `#mises-à-jour`, dernière mise à jour mémorisée par client) et `+say`.
-- Fiches cheats : un salon par cheat (`#aero-client-minecraft`, `#aeroclient-sds-origin`, `#aeroclient-tof`) avec un embed du bot qui détaille les fonctionnalités (autoclicker + aim assist pour Minecraft 1.8.9 Lunar Client ; ESP + Kill Aura PvE + discrétion pour Seven Deadly Sins: Origin ; ESP + radar + aimbot + triggerbot + Kill Aura PvE pour Tower of Fantasy) et la grille tarifaire **1 jour / 1 semaine / 1 mois / À vie** (Minecraft : 2 € / 5 € / 10 € / 25 € ; SDS Origin et Tower of Fantasy : 3 € / 6 € / 12 € / 30 €). Les infos fixes (salon, emoji, tarifs, alias) sont dans `cheats.js` ; les fonctionnalités, la version et le changelog viennent de `cheats.data.json`, généré depuis les manifestes `aero-cheat.json` des projets cheat (`Desktop\mincraft\aero-cheat.json`, `Desktop\Cheat\SDSExternal\aero-cheat.json` et `Desktop\Cheat\TOFExternal\aero-cheat.json`). Le salon et l'embed sont créés / mis à jour au démarrage du bot, et le `+maj` réutilise la même liste de clients. L'ancien salon `aero-client` est repris (renommé) pour Minecraft.
-- **Mises à jour automatiques des cheat** : quand une feature est ajoutée à un cheat, on met à jour son manifeste `aero-cheat.json` (bloc `features`, nouvelle `version` + entrée en tête du `changelog`) puis on lance `node scripts/sync-cheats.js` (ou la tâche planifiée `AeroCheatSync`, toutes les 5 min) : `cheats.data.json` est régénéré, validé par le dry-run, commité et poussé. Le bot redémarre, réédite l'embed du salon du cheat et publie dans `#mises-à-jour` le patch de la nouvelle version (bon client, version, date, liste des ajouts/correctifs, lien vers la fiche) — une seule fois par version grâce à l'état `published` de `config.json` (branche `state`). Le script `scripts/sync-cheats.js` accepte `--dry` (simulation sans écriture) ; la tâche planifiée lance `wscript.exe scripts\run-hidden.vbs` (aucune fenêtre, PowerShell en SW_HIDE) qui exécute `scripts/sync-cheats.ps1` et log dans `%LOCALAPPDATA%\AeroServices\cheat-sync.log`. Ne pas modifier `cheats.data.json` à la main : éditer les manifestes puis resynchroniser.
-- Rôles libre-service : le salon `#rôles` affiche un panneau à boutons (clic = ajoute le rôle, reclic = le retire) pour **🔔 Annonces**, **🔄 Mises à jour**, **🎁 Promotions** (mentionnables ; ping automatique de 🔔 Annonces sur `+annonce` et de 🔄 Mises à jour sur `+maj` et les publications automatiques de versions) et **⚔️ SDS Origin** / **🗼 Tower of Fantasy** / **🧱 Minecraft** (rôles d'intérêt). Les rôles **💎 VIP** et **🤝 Partenaire** (affichés en haut de la liste des membres) s'attribuent avec `+addrole`.
-- Modération : avertissements persistants (`+avertir`, `+avertissements`, `+effacer-avertissements`), historique complet (`+sanctions`), timeout (`+timeout`, `+mute`, `+tempmute`, `+untimeout`), kick (`+kick`), ban (`+ban`), unban (`+unban`, `+banlist`) et purge (`+purge`/`+clear`). Les données sont stockées dans `moderation.json` (fichier local ignoré par Git, persisté sur la branche `state` en Actions).
-- Persistance sur GitHub Actions : le runner est éphémère, donc `persist.js` sauvegarde `moderation.json` et `config.json` (stock, compteurs, verrous, préfixe) dans la branche **`state`** du dépôt (commit auto à chaque changement, sans relancer le workflow) et les restaure au démarrage (`hydrate`). Le workflow a `permissions: contents: write` et passe `GITHUB_TOKEN`. En local (sans `GITHUB_TOKEN`/`GITHUB_REPOSITORY`), `persist.js` se contente d'écrire les fichiers sur le disque. ⚠️ La branche `state` est publique comme le dépôt : elle contient les motifs d'avertissement et les IDs Discord.
-- Outils staff : `+lock` refuse l’envoi au rôle `@everyone` (les permissions de rôles existantes peuvent garder certains accès), `+unlock` restaure l’état précédent, `+hide`/`+unhide` (mémorise et restaure l’état de visibilité précédent de `@everyone`), `+slowmode`, `+snipe`, `+addrole`/`+delrole`, `+nick` et `+automod activer|desactiver` (règles natives Discord : anti-spam, invitations, mentions excessives ; alertes dans `#logs`). Le rôle **🛠️ Staff** reçoit les permissions Gérer les salons/messages/rôles/pseudos, Expulser, Bannir et Timeout (le bot complète ces permissions au démarrage si le rôle existe déjà).
-- Informations publiques : `+help` (centre d'aide paginé avec menu de catégories et boutons, style CrowBot), `+help <commande>`, `+helpall`, `+ping`, `+serveur`, `+user`, `+member`, `+avatar`, `+banner`, `+calc`.
-- Configuration : `+prefix` (Owner) change le préfixe (`+` par défaut, 1 à 3 caractères), persisté dans `config.json`.
-- Les anciennes commandes slash sont supprimées au démarrage ; les boutons (vérification, tickets, aide) restent des interactions.
-- Pour valider hors connexion le registre des commandes `+`, l'aide et les parseurs : `npm run dry-run`.
+## Qui peut utiliser les commandes
 
-## Commandes à préfixe `+`
+| Commande | Effet |
+|---|---|
+| `+perm-add @membre 2` | Donne l'accès à un membre ou à un rôle (1 assistant, 2 modérateur, 3 admin) |
+| `+perm-del @membre` | Retire l'accès |
+| `+perms` | Liste les accès |
+| `+prive on` | Seules les personnes autorisées peuvent utiliser le bot |
+| `+cmd-niveau ban 3` | Change le niveau demandé par une commande |
 
-Tape **`+help`** en jeu : accueil avec menu déroulant des catégories (Modération, Tickets, Boutique, Informations, Configuration), pagination ◀ ▶, fiche par commande avec syntaxe `<obligatoire> [optionnel]`, exemples et alias. Les arguments acceptent mention, ID, pseudo ou nom (entre guillemets si plusieurs mots : `+warn "Jean Pierre" spam`).
+Les administrateurs Discord ont le niveau 3 d'office. Le propriétaire du serveur a tous les droits.
 
-- **Modération** : `+avertir` (`+warn`), `+avertissements`, `+sanctions`, `+effacer-avertissements`, `+timeout` (`+mute`, `+tempmute`), `+untimeout` (`+unmute`), `+kick`, `+ban`, `+unban`, `+banlist`, `+purge` (`+clear`), `+snipe`, `+lock`, `+unlock`, `+hide`, `+unhide`, `+slowmode`, `+addrole`, `+delrole`, `+nick`, `+automod`.
-- **Tickets** (dans un salon ticket) : `+claim`, `+ajouter`, `+retirer`, `+rename`, `+fermer` (`+close`).
-- **Boutique** : `+annonce`, `+maj` (`+mise-a-jour`, `+mise a jour`, `+update`) — clients `AeroMinecraft` / `AeroSDS` / `AeroToF`, `+stock`, `+stats`, `+say`.
-- **Informations** : `+help` (`+aide`), `+helpall`, `+ping`, `+serveur`, `+user`, `+member`, `+avatar` (`+pic`), `+banner`, `+calc`.
-- **Configuration** : `+prefix` (Owner).
-## Note
+## Hébergement 24 h/24
 
-Si l'attribution du rôle échoue à la vérification, place le rôle du bot au-dessus des rôles créés (Paramètres du serveur → Rôles).
+- **GitHub Actions** : ajoute le secret `DISCORD_TOKEN`, et de préférence `DATA_KEY` (un long mot de passe au choix). Les données sont chiffrées avant d'aller sur la branche `state`. Sans `DATA_KEY`, la clé vient du token : si tu changes de token, l'ancienne sauvegarde devient illisible.
+- **Discloud** : envoie le dossier sans `node_modules`. `discloud.config` lance déjà `index.js`.
+- **VPS ou PC** : `npm start`. Les données sont dans le dossier `data/`.
 
-## Hébergement 24/7 (PC éteint)
+## Tests
 
-Le bot doit tourner quelque part en permanence. Trois options :
+`npm test` lance les commandes sur un faux Discord en mémoire, sans token et sans réseau.
 
-### Option A — Discloud (le plus simple, gratuit, sans carte bancaire)
+## Toutes les commandes
 
-1. Crée un compte sur le site **Discloud** (discloud.app).
-2. Upload le fichier **`AeroServices-discloud.zip`** (déjà prêt dans ce dossier : `server.js`, `package.json`, `assets/`, `env.txt`, `discloud.config`). ⚠️ Le zip contient ton token : ne le partage pas. Le zip utilise des chemins `/` standard et aucun fichier caché (`.env` y est remplacé par `env.txt`, lu automatiquement par le bot).
-3. Discloud lit `discloud.config` (`MAIN=server.js`, `RAM=512`, `AUTORESTART=true`), installe les dépendances et démarre le bot. Si le plan gratuit impose moins de RAM, passe `RAM=256`.
-4. Tu peux ensuite éteindre ton PC : le bot reste en ligne.
+`+help <commande>` donne les arguments, des exemples et les autres noms.
 
-### Option B — GitHub Actions (gratuit, repo **public** obligatoire pour être illimité en minutes)
+### 🛡️ Sécurité (12)
 
-Le workflow est déjà prêt : `.github/workflows/bot.yml` (cron toutes les heures + redémarrage automatique, quasi 24/7 avec ~30 s de coupure au redémarrage).
+| Commande | Rôle | Accès |
+|---|---|---|
+| `+antiraid` | Panneau de sécurité : règle chaque protection, ou active tout d'un coup | Owner |
+| `+protection` | Régler une protection antiraid en une ligne | Owner |
+| `+whitelist` | Voir la whitelist, ou y ajouter un membre ou un rôle de confiance | Owner |
+| `+unwhitelist` | Retirer quelqu'un ou un rôle de la whitelist (« tout » pour la vider) | Owner |
+| `+raidping` | Rôle à mentionner à chaque alerte antiraid (vide pour retirer) | Owner |
+| `+age-minimum` | Expulser à l'arrivée les comptes Discord trop récents | Owner |
+| `+blacklist` | Bannir définitivement quelqu'un : il est rebanni s'il revient | Owner |
+| `+unblacklist` | Retirer quelqu'un de la liste noire (il reste banni) | Owner |
+| `+panique` | Urgence : ferme tout le serveur d'un coup, puis remet tout comme avant | Perm 3 |
+| `+audit` | Analyser la sécurité du serveur : note sur 100 et corrections conseillées | Perm 3 |
+| `+verification` | Publier le panneau de vérification anti-robot et choisir le rôle donné | Perm 3 |
+| `+webhooks` | Lister les webhooks du serveur et pouvoir tous les supprimer | Owner |
 
-1. Crée un compte GitHub et un dépôt **public** (ex. `aero-services-discord`).
-2. Pousse le contenu de ce dossier **sans `.env`** (déjà dans `.gitignore`) et sans le zip.
-3. Dépôt → Settings → Secrets and variables → Actions → New repository secret :
-   - `DISCORD_TOKEN` = ton token de bot
-   - `GUILD_ID` = `1584740469458600151`
-4. Onglet Actions → active les workflows. Push ou "Run workflow" pour démarrer. Le bot tourne sur les serveurs GitHub, PC éteint.
+### 🤖 Automodération (7)
 
-### Option C — VPS 24/7 réel (Oracle Cloud Always Free, ou VPS ~3 €/mois)
+| Commande | Rôle | Accès |
+|---|---|---|
+| `+automod` | Panneau d'automodération : spam, liens, mots interdits, majuscules… | Perm 3 |
+| `+badword` | Ajouter, retirer ou lister les mots interdits | Perm 3 |
+| `+automod-ignore` | Exclure (ou réinclure) un salon, une catégorie ou un rôle de l'automodération | Perm 3 |
+| `+punir-auto` | Régler les sanctions automatiques selon le nombre d'infractions | Perm 3 |
+| `+antihack` | Repérer les comptes piratés : arnaques, salon piège, messages dupliqués | Owner |
+| `+automod-natif` | Règles AutoMod de Discord : elles filtrent même quand le bot est éteint | Perm 3 |
+| `+strikes` | Voir ou remettre à zéro les infractions automatiques d'un membre (24 h) | Perm 1 |
 
-Sur un VM Linux avec Node 20+ : copie du dossier (`server.js`, `package.json`, `assets/`, `.env`), `npm install`, puis service systemd :
+### 🔨 Modération (31)
 
-```ini
-[Unit]
-Description=Aero Services Discord Bot
-After=network-online.target
+| Commande | Rôle | Accès |
+|---|---|---|
+| `+contestation-salon` | Salon privé où arrivent les contestations de sanction (vide pour désactiver) | Perm 3 |
+| `+warn` | Avertir un membre | Perm 1 |
+| `+sanctions` | Voir l'historique des sanctions d'un membre | Perm 1 |
+| `+delsanction` | Supprimer une sanction de l'historique par son numéro | Perm 2 |
+| `+clearsanctions` | Effacer tout l'historique d'un membre | Perm 3 |
+| `+mute` | Exclure temporairement un membre (28 jours maximum) | Perm 1 |
+| `+unmute` | Lever l'exclusion d'un membre | Perm 1 |
+| `+mutelist` | Voir les membres actuellement exclus | Perm 1 |
+| `+kick` | Expulser un membre | Perm 2 |
+| `+ban` | Bannir un membre, même s'il a quitté le serveur (avec son ID) | Perm 2 |
+| `+tempban` | Bannir un membre pour une durée limitée | Perm 2 |
+| `+unban` | Débannir quelqu'un | Perm 2 |
+| `+banlist` | Voir les personnes bannies | Perm 2 |
+| `+clear` | Supprimer des messages, avec filtre par membre ou par type | Perm 1 |
+| `+lock` | Fermer un salon à @everyone | Perm 2 |
+| `+unlock` | Rouvrir un salon fermé | Perm 2 |
+| `+hide` | Cacher un salon à @everyone | Perm 2 |
+| `+unhide` | Rendre visible un salon caché | Perm 2 |
+| `+lockall` | Fermer tous les salons | Perm 3 |
+| `+unlockall` | Rouvrir tous les salons fermés | Perm 3 |
+| `+slowmode` | Régler le mode lent d'un salon | Perm 2 |
+| `+nick` | Changer le pseudo d'un membre (vide pour l'enlever) | Perm 1 |
+| `+addrole` | Donner un rôle à un membre | Perm 2 |
+| `+delrole` | Retirer un rôle à un membre | Perm 2 |
+| `+temprole` | Donner un rôle pour une durée limitée | Perm 2 |
+| `+derank` | Retirer tous les rôles d'un membre | Perm 3 |
+| `+note` | Lire ou ajouter une note interne sur un membre (à utiliser dans un salon staff) | Perm 1 |
+| `+snipe` | Revoir les derniers messages supprimés du salon | Perm 1 |
+| `+renew` | Recréer le salon à l'identique, vidé de ses messages | Perm 3 |
+| `+voicekick` | Déconnecter un membre du vocal | Perm 1 |
+| `+bringall` | Déplacer tout un salon vocal vers un autre | Perm 2 |
 
-[Service]
-WorkingDirectory=/opt/aero-bot
-ExecStart=/usr/bin/node server.js
-Restart=always
+### 🏗️ Organisation (22)
 
-[Install]
-WantedBy=multi-user.target
-```
+| Commande | Rôle | Accès |
+|---|---|---|
+| `+setup` | Construire un serveur complet à partir d'un modèle (rien n'est supprimé) | Owner |
+| `+logs-auto` | Créer automatiquement tous les salons de logs | Perm 3 |
+| `+backup` | Sauvegarder les rôles et salons, puis recréer ce qui manque | Owner |
+| `+salon` | Créer, renommer, cloner, déplacer ou supprimer un salon | Perm 3 |
+| `+role-creer` | Créer un rôle avec une couleur | Perm 3 |
+| `+massrole` | Donner ou retirer un rôle à tous les membres | Owner |
+| `+rolemenu` | Créer un panneau où les membres choisissent leurs rôles | Perm 3 |
+| `+embed` | Créer un bel embed pas à pas, ou modifier un embed déjà publié | Perm 2 |
+| `+embed-modeles` | Voir ou retirer les modèles gardés avec +embed | Perm 2 |
+| `+annonce` | Publier une annonce soignée : titre \| message | Perm 2 |
+| `+say` | Envoyer un message du bot dans un embed (say-texte : sans embed) | Perm 3 |
+| `+autorole` | Rôles donnés automatiquement à l'arrivée (relancer pour retirer) | Perm 3 |
+| `+bienvenue` | Régler le message d'arrivée : salon, texte, test | Perm 3 |
+| `+depart` | Régler le message de départ : salon, texte, test | Perm 3 |
+| `+tempvoc` | Vocaux temporaires : chaque membre crée son propre salon | Perm 3 |
+| `+compteur` | Salon dont le nom affiche une statistique en direct | Perm 3 |
+| `+sticky` | Garder un message toujours en bas du salon (« off » pour l'enlever) | Perm 2 |
+| `+autoreact` | Réagir automatiquement à chaque message du salon (« off » pour arrêter) | Perm 2 |
+| `+piconly` | Réserver un salon aux images (relancer pour arrêter) | Perm 3 |
+| `+autothread` | Ouvrir un fil sous chaque message du salon (relancer pour arrêter) | Perm 3 |
+| `+emoji-add` | Ajouter un emoji depuis un autre emoji, un lien ou une image | Perm 3 |
+| `+custom` | Créer tes propres commandes (réponse texte avec variables) | Perm 3 |
 
-`systemctl enable --now aero-bot` puis `journalctl -u aero-bot -f` pour les logs.
+### 🎫 Tickets (12)
+
+| Commande | Rôle | Accès |
+|---|---|---|
+| `+ticket-setup` | Panneau de configuration des tickets : motifs, équipe, apparence, publication | Perm 3 |
+| `+claim` | Prendre le ticket en charge | Tous |
+| `+close` | Fermer le ticket et enregistrer la conversation | Tous |
+| `+ticket-add` | Ajouter un membre au ticket | Tous |
+| `+ticket-remove` | Retirer un membre du ticket | Tous |
+| `+rename` | Renommer le ticket | Tous |
+| `+priorite` | Changer la priorité du ticket | Tous |
+| `+reponse` | Envoyer une réponse toute prête dans le ticket (sans nom : la liste) | Tous |
+| `+reponse-add` | Ajouter ou changer une réponse toute prête ({user} mentionne le membre) | Perm 3 |
+| `+reponse-del` | Retirer une réponse toute prête | Perm 3 |
+| `+candidature-setup` | Recrutement du staff : questions, rôle donné, salon des candidatures | Perm 3 |
+| `+ticket-stats` | Statistiques des tickets et avis reçus | Perm 1 |
+
+### 🎉 Communauté (20)
+
+| Commande | Rôle | Accès |
+|---|---|---|
+| `+giveaway` | Lancer un giveaway avec bouton de participation | Perm 2 |
+| `+gend` | Terminer un giveaway tout de suite | Perm 2 |
+| `+reroll` | Tirer un nouveau gagnant | Perm 2 |
+| `+suggestion` | Proposer une idée, soumise au vote | Tous |
+| `+suggestion-salon` | Choisir le salon des suggestions | Perm 3 |
+| `+sondage` | Créer un sondage : question \| choix 1 \| choix 2… | Perm 1 |
+| `+invites` | Voir combien de personnes un membre a invitées | Tous |
+| `+top-invites` | Classement des meilleurs recruteurs | Tous |
+| `+invites-bonus` | Ajouter ou retirer des invitations à un membre | Perm 3 |
+| `+starboard` | Mettre en avant les messages qui reçoivent des ⭐ | Perm 3 |
+| `+afk` | Signaler ton absence : le bot prévient ceux qui te mentionnent | Tous |
+| `+anniversaire` | Enregistrer ton anniversaire, ou voir les prochains | Tous |
+| `+anniversaire-config` | Salon et rôle des anniversaires | Perm 3 |
+| `+report` | Signaler discrètement un membre à l'équipe | Tous |
+| `+report-salon` | Choisir le salon des signalements | Perm 3 |
+| `+rep` | Remercier un membre avec un point de réputation (1 par 12 h) | Tous |
+| `+event` | Créer un événement avec inscriptions et rappel : date, heure, titre \| description | Perm 1 |
+| `+events` | Voir les événements à venir | Tous |
+| `+boost-config` | Remercier les boosters : salon, message, rôle personnel | Perm 3 |
+| `+mon-role` | Boosters : créer ou changer ton rôle personnel (« off » pour le retirer) | Tous |
+
+### 📈 Niveaux (8)
+
+| Commande | Rôle | Accès |
+|---|---|---|
+| `+rank` | Voir ton niveau, ton XP et ton rang | Tous |
+| `+top` | Classement des membres les plus actifs | Tous |
+| `+niveaux` | Panneau des niveaux : activer, salon d'annonce, message, vitesse | Perm 3 |
+| `+recompense` | Donner un rôle à partir d'un niveau (sans rôle : retire la récompense) | Perm 3 |
+| `+xp` | Ajouter, retirer ou remettre à zéro l'XP d'un membre | Perm 3 |
+| `+xp-ignore` | Ne plus donner d'XP dans un salon (relancer pour annuler) | Perm 3 |
+| `+profil` | Ta carte de profil : niveau, argent, réputation, invitations et badges | Tous |
+| `+badges` | Voir les badges gagnés et ceux qu'il reste à débloquer | Tous |
+
+### 🪙 Économie (9)
+
+| Commande | Rôle | Accès |
+|---|---|---|
+| `+solde` | Voir ton argent | Tous |
+| `+daily` | Récupérer ta récompense du jour (plus grosse si tu reviens chaque jour) | Tous |
+| `+travail` | Travailler pour gagner de l'argent (toutes les heures) | Tous |
+| `+payer` | Donner de l'argent virtuel à un membre | Tous |
+| `+top-argent` | Classement des plus riches | Tous |
+| `+boutique` | Voir les rôles à acheter avec l'argent du serveur | Tous |
+| `+acheter` | Acheter un rôle de la boutique | Tous |
+| `+boutique-gerer` | Ajouter ou retirer un rôle de la boutique | Perm 3 |
+| `+eco-gerer` | Donner ou retirer de l'argent virtuel à un membre | Perm 3 |
+
+### 🎲 Fun (8)
+
+| Commande | Rôle | Accès |
+|---|---|---|
+| `+8ball` | Poser une question à la boule magique | Tous |
+| `+piece` | Lancer une pièce | Tous |
+| `+de` | Lancer un ou plusieurs dés | Tous |
+| `+choisir` | Laisser le bot choisir : option 1 \| option 2 \| option 3 | Tous |
+| `+pfc` | Pierre, feuille, ciseaux contre le bot | Tous |
+| `+love` | Calculer la compatibilité entre deux membres | Tous |
+| `+morpion` | Jouer au morpion contre un membre ou contre le bot | Tous |
+| `+devine` | Deviner un nombre entre 1 et 100 : le premier du salon gagne | Tous |
+
+### 🧰 Utilitaires (14)
+
+| Commande | Rôle | Accès |
+|---|---|---|
+| `+help` | Centre d'aide interactif | Tous |
+| `+helpall` | Toutes les commandes, rangées par niveau de permission | Tous |
+| `+ping` | Vérifier la rapidité du bot | Tous |
+| `+serveur` | Informations sur le serveur | Tous |
+| `+user` | Informations sur un membre | Tous |
+| `+avatar` | Voir la photo de profil d'un membre en grand | Tous |
+| `+banner` | Voir la bannière d'un membre | Tous |
+| `+roleinfo` | Informations sur un rôle | Tous |
+| `+membres` | Lister les admins, bots, boosters ou membres d'un rôle | Perm 1 |
+| `+calc` | Calculatrice | Tous |
+| `+rappel` | Te rappeler quelque chose plus tard | Tous |
+| `+rappels` | Voir ou annuler tes rappels | Tous |
+| `+stats` | Activité du serveur : messages, vocal, membres les plus actifs | Tous |
+| `+botinfo` | Informations sur le bot et lien d'invitation | Tous |
+
+### ⚙️ Configuration (20)
+
+| Commande | Rôle | Accès |
+|---|---|---|
+| `+config` | Vue d'ensemble de tous les réglages du serveur | Perm 3 |
+| `+prefix` | Voir ou changer le préfixe | Perm 3 |
+| `+perm-add` | Donner l'accès au bot à un membre ou à un rôle, avec un niveau de 1 à 3 | Owner |
+| `+perm-del` | Retirer l'accès d'un membre ou d'un rôle | Owner |
+| `+perms` | Voir qui a accès au bot, et à quel niveau | Perm 1 |
+| `+prive` | Réserver TOUTES les commandes aux membres autorisés | Owner |
+| `+public` | Fermer ou rouvrir les commandes publiques dans un salon | Perm 3 |
+| `+owner` | Voir les owners, en ajouter ou en retirer (propriétaire du serveur seulement) | Owner |
+| `+cmd-niveau` | Changer le niveau demandé par une commande (0 = public, 4 = owner) | Owner |
+| `+cmd-toggle` | Désactiver ou réactiver une commande | Owner |
+| `+alias` | Créer un raccourci vers une commande (sans commande : le retire) | Perm 3 |
+| `+logs` | Choisir le salon d'un type de logs | Perm 3 |
+| `+couleur` | Changer la couleur des messages du bot | Perm 3 |
+| `+theme` | Changer tout le style du bot : couleurs, emojis et images | Perm 3 |
+| `+banniere-panneau` | Mettre une bannière sur un panneau : auto, off, un lien, ou une image jointe | Perm 3 |
+| `+mp-sanctions` | Prévenir ou non les membres sanctionnés en message privé | Perm 3 |
+| `+botprofil` | Personnaliser le bot : statut, activité, nom, avatar (créateur du bot) | Owner |
+| `+reset-config` | Remettre tous les réglages du bot à zéro sur ce serveur | Owner |
+| `+panel` | Tout régler avec des boutons, sans retenir les commandes | Perm 3 |
+| `+theme-perso` | Créer ton propre thème : couleurs, emojis, image de fond (joins une image) | Perm 3 |

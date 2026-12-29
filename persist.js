@@ -119,4 +119,15 @@ async function flush() {
   if (worker) await worker;
 }
 
-module.exports = { enabled, hydrate, save, flush };
+// Lit un fichier d'etat distant (toute taille). null = absent ; toute autre erreur est levee.
+async function read(name) {
+  if (!(await ensureBranch())) throw new Error("branche " + BRANCH + " indisponible");
+  const res = await fetch(`${API}/repos/${REPO}/contents/${name}?ref=${BRANCH}`, {
+    headers: { Authorization: "Bearer " + TOKEN, Accept: "application/vnd.github.raw+json", "User-Agent": "discord-bot" },
+  });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error("lecture " + name + " : HTTP " + res.status);
+  return res.text();
+}
+
+module.exports = { enabled, hydrate, save, flush, read, pushRemote };

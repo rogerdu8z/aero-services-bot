@@ -5,3 +5,4 @@ config.json
 bot.log
 *.zip
 moderation.json
+data/

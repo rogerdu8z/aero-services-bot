@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: write   # persistance de l'état (moderation.json / config.json) dans la branche "state"
+  contents: write   # persistance de l'état (bot-data.enc, chiffré) dans la branche "state"
 
 jobs:
   run:
@@ -27,6 +27,7 @@ jobs:
       - name: Lancer le bot 24/7
         env:
           DISCORD_TOKEN: ${{ secrets.DISCORD_TOKEN }}
-          GUILD_ID: ${{ secrets.GUILD_ID }}
+          DATA_KEY: ${{ secrets.DATA_KEY }}
+          BOT_OWNERS: ${{ secrets.BOT_OWNERS }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: node server.js
+        run: node index.js
